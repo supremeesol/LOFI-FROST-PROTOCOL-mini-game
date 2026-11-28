@@ -1741,10 +1741,18 @@ const cmd=(()=>{
         u.pitch=.62;u.rate=1.04;u.volume=Math.min(1,settings.sfx*1.1);synth.speak(u)}catch(_){}};
     clearTimeout(timer);if(cur){try{cur.pause()}catch(_){}cur=null}try{synth&&synth.cancel()}catch(_){}
     if(o.clip&&clips[o.clip]!==false){
-      let a=clips[o.clip];if(!a){a=new Audio(VOICE_PACK[o.clip]||('voice/'+o.clip+'.mp3'));a.preload='auto';a.addEventListener('error',()=>{clips[o.clip]=false},{once:true});clips[o.clip]=a}
-      a.currentTime=0;a.volume=Math.min(1,settings.sfx*1.1);cur=a;
-      timer=setTimeout(()=>{const p=a.play();if(p&&p.catch)p.catch(()=>{clips[o.clip]=false;if(cur===a)tts()})},o.delay!==undefined?Math.min(o.delay,260):200);
-      a.addEventListener('error',()=>{if(cur===a)tts()},{once:true});
+      let c=clips[o.clip];
+      if(!c){
+        const exts=['mp3','wav','ogg','m4a','aac','webm'],a=new Audio();a.preload='auto';c=clips[o.clip]=a;a._i=0;
+        const srcAt=i=>VOICE_PACK[o.clip]&&i===0?VOICE_PACK[o.clip]:'voice/'+o.clip+'.'+exts[i];
+        a.addEventListener('error',()=>{
+          if(!VOICE_PACK[o.clip]&&a._i<exts.length-1){a._i++;a.src=srcAt(a._i);if(cur===a)setTimeout(()=>{if(cur===a)a.play().catch(()=>{})},0);return}
+          clips[o.clip]=false;console.warn('[commander] no clip for',o.clip,'- tried voice/'+o.clip+'.(mp3|wav|ogg|m4a)');if(cur===a){cur=null;tts()}
+        });
+        a.src=srcAt(0);
+      }
+      c.currentTime=0;c.volume=Math.min(1,settings.sfx*1.1);cur=c;
+      timer=setTimeout(()=>{if(cur!==c)return;const p=c.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){clips[o.clip]=undefined;if(cur===c){cur=null;tts()}}})},o.delay!==undefined?Math.min(o.delay,260):200);
       return true;
     }
     timer=setTimeout(tts,o.delay!==undefined?o.delay:260);

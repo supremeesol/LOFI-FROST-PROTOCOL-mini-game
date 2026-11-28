@@ -7,4 +7,6 @@ for(const f of ['index.html','manifest.webmanifest','sw.js','icon-192.png','icon
   if(f==='index.html')b=Buffer.from(b.toString('utf8').split('__SITE_URL__').join(url));
   fs.writeFileSync(path.join('dist',f),b);
 }
+// copy the voice/ folder (Commander clips) if present
+if(fs.existsSync('voice')){fs.mkdirSync('dist/voice',{recursive:true});for(const f of fs.readdirSync('voice'))if(!/\.(txt|md)$/i.test(f))fs.copyFileSync(path.join('voice',f),path.join('dist/voice',f));}
 console.log('built dist/ with SITE_URL =',url||'(relative)');
