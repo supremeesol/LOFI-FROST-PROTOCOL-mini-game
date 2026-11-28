@@ -175,7 +175,34 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pausebtn{right:calc(var(--u)*24.6);top:calc(var(--u)*2.5);width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);pointer-events:auto;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;padding:0}
 .pausebtn svg{width:55%;height:55%}
 #pauseScreen{z-index:960}
-#pauseScreen .start+.start{margin-top:8px;background:#ffffff26;color:#fff}
+#pauseScreen{background:radial-gradient(120% 90% at 50% 38%,rgba(12,26,66,.5),rgba(3,6,20,.9));-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);animation:pzFade .22s ease-out}
+.pz{position:relative;text-align:center;width:min(440px,calc(100vw - 34px));padding:30px 28px 26px;background:linear-gradient(180deg,rgba(20,36,86,.84),rgba(8,14,42,.92));border:1px solid rgba(140,200,255,.34);border-radius:16px;box-shadow:0 26px 80px #000b,inset 0 1px 0 #ffffff1f,0 0 70px rgba(42,160,255,.14);animation:pzPop .28s cubic-bezier(.2,.9,.3,1.15)}
+.pz:before{content:"";position:absolute;left:16%;right:16%;top:0;height:2px;background:linear-gradient(90deg,transparent,#7fd0ff,transparent);border-radius:2px}
+.pz-ico{width:56px;height:56px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(70,170,255,.32),rgba(42,160,255,.1));border:1px solid rgba(127,208,255,.55);box-shadow:0 0 28px rgba(42,160,255,.35),inset 0 1px 0 #ffffff33}
+.pz-ico svg{width:46%;height:46%;filter:drop-shadow(0 0 6px #7fd0ffaa)}
+.pz .tag{letter-spacing:5px;font-size:11px}
+.pz h1{font-size:clamp(26px,5.4vw,42px);margin:8px 0 18px;letter-spacing:-1px}
+.pz h1 span{background:linear-gradient(180deg,#b8e6ff,#4fb4ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.pz p{margin:0 auto 18px;text-align:center}
+.pkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 20px}
+.pkeys[hidden],.pz p[hidden],.pz-btns .start[hidden]{display:none!important}
+.pk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 9px;border-radius:10px;background:#ffffff0c;border:1px solid #ffffff14}
+.pk kbd{font:800 11px/1 Inter,'Segoe UI',Arial,sans-serif;letter-spacing:.6px;color:#eaf5ff;min-width:30px;padding:5px 9px;border-radius:6px;background:linear-gradient(180deg,#2c3d78,#18244f);border:1px solid #6f9dff55;box-shadow:0 2px 0 #0a1130}
+.pk span{font-size:10px;letter-spacing:1.3px;font-weight:800;color:#8fb4d8;text-transform:uppercase}
+.pz-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pz-btns .start{margin:0!important;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s,filter .12s,background .12s,border-color .12s}
+.pz-btns .start:active{transform:translateY(1px) scale(.99)}
+.pz-btns .start:focus-visible{outline:2px solid #bfe6ff;outline-offset:2px}
+.pz-main{grid-column:1/-1;min-height:56px;font-size:15px;letter-spacing:2px;background:linear-gradient(180deg,#46b8ff,#1a78e0)!important;box-shadow:0 8px 28px rgba(42,160,255,.42),inset 0 1px 0 #ffffff66,inset 0 -3px 0 #0e4a9a!important}
+.pz-main svg{width:17px;height:17px;filter:drop-shadow(0 1px 2px #0006)}
+.pz-sec{font-size:12px!important;color:#dfeaff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(160,200,255,.28)!important;box-shadow:inset 0 1px 0 #ffffff1a!important}
+.pz-sec:hover{background:rgba(255,255,255,.15)!important;filter:none}
+#restartBtn2:hover{border-color:rgba(255,110,130,.65)!important;color:#ffd9de!important}
+#pauseFsBtn{grid-column:1/-1}
+@keyframes pzFade{from{opacity:0}to{opacity:1}}
+@keyframes pzPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@media (max-height:480px){.pz{padding:14px 18px}.pz-ico{display:none}.pz h1{font-size:clamp(20px,6vh,28px);margin:4px 0 10px}.pz h1 br{display:none}.pkeys{grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}.pk{padding:6px 2px;gap:4px}.pk kbd{font-size:9px;padding:4px 5px;min-width:0}.pk span{font-size:8px;letter-spacing:.6px}.pz-main{min-height:44px}.pz-btns{gap:8px}}
+@media (prefers-reduced-motion:reduce){#pauseScreen,.pz{animation:none}}
 .bigmap{position:fixed;inset:0;z-index:970;background:rgba(3,10,19,.84);display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit}
 .bigmap[hidden]{display:none}
 .bmWrap{position:relative;padding:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1)}
@@ -366,7 +393,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div class="set"><label>Commander</label><div class="seg two" id="setCmd"><button type="button" data-c="1">On</button><button type="button" data-c="0">Off</button></div></div>
 <p class="setNote">Auto lowers graphics by itself if the game runs slowly. Choose Low on older phones. Settings are saved on this device.</p>
 <button class="start" id="settingsBack" type="button">DONE</button></div></div>
-<div class="screen" id="pauseScreen" hidden><div class="intro"><div class="tag">PAUSED</div><h1>TAKE A<br><span>BREATHER.</span></h1><p id="pauseHelp">Space jump &bull; Shift sprint &bull; Click fire &bull; Tab full map &bull; M sound &bull; P pause</p><button class="start" id="resumeBtn" type="button">RESUME</button><button class="start" id="restartBtn2" type="button">RESTART HUNT</button><button class="start" id="pauseSettingsBtn" type="button">SETTINGS</button><button class="start" id="pauseFsBtn" type="button" hidden>FULL SCREEN</button></div></div>
+<div class="screen" id="pauseScreen" hidden><div class="intro pz"><div class="pz-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4.5" height="15" rx="1.4" fill="#fff"/><rect x="14" y="4.5" width="4.5" height="15" rx="1.4" fill="#fff"/></svg></div><div class="tag">PAUSED</div><h1>TAKE A<br><span>BREATHER.</span></h1><div class="pkeys" id="pauseKeys"><div class="pk"><kbd>SPACE</kbd><span>Jump</span></div><div class="pk"><kbd>SHIFT</kbd><span>Sprint</span></div><div class="pk"><kbd>CLICK</kbd><span>Fire</span></div><div class="pk"><kbd>TAB</kbd><span>Map</span></div><div class="pk"><kbd>M</kbd><span>Sound</span></div><div class="pk"><kbd>P</kbd><span>Pause</span></div></div><p id="pauseHelp" hidden></p><div class="pz-btns"><button class="start pz-main" id="resumeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z" fill="#fff"/></svg>RESUME</button><button class="start pz-sec" id="restartBtn2" type="button">RESTART HUNT</button><button class="start pz-sec" id="pauseSettingsBtn" type="button">SETTINGS</button><button class="start pz-sec" id="pauseFsBtn" type="button" hidden>FULL SCREEN</button></div></div></div>
 <div class="bigmap" id="bigMap" hidden><div class="bmWrap panel"><canvas id="bigMapCanvas" width="900" height="900"></canvas><div class="bmHint"><span style="color:#ff5566">&#9679;</span> bears &nbsp; <span style="color:#35c6ff">&#9679;</span> SUI coins &nbsp; <span style="color:#fff">&#9650;</span> you &nbsp;&bull;&nbsp; tap anywhere to close</div></div></div>
 <div class="screen" id="endScreen" hidden><div class="intro"><div class="tag" id="endTag">MISSION COMPLETE</div><h1 id="endTitle">THE FARM<br><span>IS SAFE.</span></h1><p id="endText">The bears have been driven away. Nice work, Lofi.</p><button class="start" id="againBtn" type="button">PLAY AGAIN</button></div></div>
 
@@ -375,7 +402,7 @@ const $=id=>document.getElementById(id);
 const isTouch=matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]touch=1\b/.test(location.search);
 if(isTouch)document.documentElement.classList.add('touch');
 $('rotArt').src=$('startArt').src;
-if(isTouch)$('pauseHelp').textContent='Left stick to move \u2022 drag the right side to look \u2022 tap the minimap for the full map';
+if(isTouch){$('pauseHelp').textContent='Left stick to move \u2022 drag the right side to look \u2022 tap the minimap for the full map';$('pauseHelp').hidden=false;$('pauseKeys').hidden=true}
 const startBtn=$('startBtn');let gameStartupReady=false;
 function setStart(state,label){startBtn.dataset.state=state;startBtn.disabled=state!=='ready';if(label)$('pTxt').textContent=label;startBtn.setAttribute('aria-label',state==='ready'?'Start game':(label||'Loading'))}
 const tick=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(f);setTimeout(f,40)});
