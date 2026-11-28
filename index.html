@@ -1764,13 +1764,11 @@ const cmd=(()=>{
 })();
 const pick=a=>a[(Math.random()*a.length)|0];
 function compassOf(p){const dx=p.x-player.pos.x,dz=p.z-player.pos.z,a=Math.atan2(dx,-dz)*180/Math.PI;const n=['north','north east','east','south east','south','south west','west','north west'];return n[((Math.round(a/45)%8)+8)%8]}
-const DIRS={'north':'n','north east':'ne','east':'e','south east':'se','south':'s','south west':'sw','west':'w','north west':'nw'};
 function cmdWaveStart(n,boss,count,spread){
-  if(boss){cmd.say('Bear Market incoming! When the ring glows red, jump!',{pri:2,warn:true,delay:700,clip:'boss_warn'});return}
+  if(boss)return;
   const dirs={};for(const p of spread){const d=compassOf(p);dirs[d]=(dirs[d]||0)+1}
   const top=Object.entries(dirs).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
   if(top.length>=4||top.length>=3&&top.every(d=>dirs[d]===dirs[top[0]]))cmd.say('Bears inbound from every direction.',{pri:2,delay:700,clip:'dir_all'});
-  else cmd.say('Bears inbound from the '+top[0]+'.',{pri:2,delay:700,clip:'dir_'+DIRS[top[0]]});
 }
 let cmdKillT=[],cmdFlags={};
 function cmdKill(b){
@@ -1778,11 +1776,10 @@ function cmdKill(b){
   if(b.boss)return;
   let n=0;for(const x of bears)if(x.alive)n++;
   if(n===1&&waveState==='active'){const k=(Math.random()*2)|0;cmd.say(['One bear left. Finish it.','Last contact. Take it down.'][k],{key:'last',gap:4000,clip:'last'+(k+1)})}
-  else if(cmdKillT.length>=4){const k=(Math.random()*3)|0;cmd.say(['Nice shooting, Lofi.','Textbook. Keep it up.','They are scattering!'][k],{key:'streak',gap:20000,clip:'streak'+(k+1)})};
 }
 function cmdWatch(){
   if(waveState!=='active'){return}
-  if(hp<35&&hp>0){const k=(Math.random()*2)|0;cmd.say(['Lofi, you are hurt. Fall back and keep moving.','Armor failing! Break line of sight.'][k],{pri:2,warn:true,key:'hp',gap:25000,clip:'hurt'+(k+1)})};
+  if(hp<35&&hp>0)cmd.say('Armor failing! Break line of sight.',{pri:2,warn:true,key:'hp',gap:25000,clip:'hurt2'});
   if(energy<14)cmd.say('Cannon is running dry. Grab those SUI coins.',{key:'en',gap:30000,clip:'energy_low'});
 }
 function waveCleared(){
@@ -1792,7 +1789,7 @@ function waveCleared(){
   bossBar.hidden=true;slamRing.visible=false;
   showBanner('WAVE '+wave+' CLEARED','+$'+bonus.toLocaleString('en-US')+(was?' · boss down!':' · patched up'),false);
   sfx.win();lastCount=-1;updateHUD();
-  {const k=(Math.random()*(was?2:3))|0,L=was?['Bear Market has crashed! Outstanding work, Lofi.','The big one is down. Sui City is yours.']:['Sector clear. Good work, Lofi.','Area secure. Grab coins and catch your breath.','All contacts down. Nice work.'];cmd.say(L[k],{pri:2,delay:900,key:'clear',gap:0,clip:(was?'boss_clear':'clear')+(k+1)})}
+  {const k=(Math.random()*(was?1:2))|0,L=was?['The big one is down. Sui City is yours.']:['Sector clear. Good work, Lofi.','All contacts down. Nice work.'];cmd.say(L[k],{pri:2,delay:900,key:'clear',gap:0,clip:was?'boss_clear2':['clear1','clear3'][k]})}
 }
 function resetWaves(){cmd.stop();cmd.reset();cmdKillT=[];wave=0;waveState='break';breakT=9;lastRemain=lastCount=-1;bears.forEach(parkBear);bossBar.hidden=true;slamRing.visible=false;waveBanner.classList.remove('show');updateHUD()}
 let cmdW=0;
@@ -1828,7 +1825,7 @@ function bossSlam(b,d,dt){
     return true;
   }
   b.slamCd-=dt;
-  if(b.slamCd<=0&&d<SLAM_R+10){{const k=(Math.random()*3)|0;cmd.say(['Slam incoming! Jump!','Ground slam! Jump now!','Jump, Lofi, jump!'][k],{pri:2,warn:true,delay:0,key:'slam',gap:0,clip:'slam'+(k+1)})};b.slamT=1.15;b.slamCd=7;b.slamX=b.group.position.x;b.slamZ=b.group.position.z;sfx.growl();showToast('Jump! Ground slam!');return true}
+  if(b.slamCd<=0&&d<SLAM_R+10){cmd.say('Slam incoming! Jump!',{pri:2,warn:true,delay:0,key:'slam',gap:0,clip:'slam1'});b.slamT=1.15;b.slamCd=7;b.slamX=b.group.position.x;b.slamZ=b.group.position.z;sfx.growl();showToast('Jump! Ground slam!');return true}
   return false;
 }
 
