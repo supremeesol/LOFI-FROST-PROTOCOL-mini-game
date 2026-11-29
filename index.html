@@ -387,6 +387,48 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cmdr .ct{display:block;font-size:max(calc(var(--u)*2.05),9.5px);font-weight:600;line-height:1.28;color:#eaf4ff}
 .cmdr.warn{border-color:#ff566699}.cmdr.warn .cn{color:#ff8d99}
 .seg.two button{flex:1}
+
+/* ================= HUD v3: comfort pass ================= */
+/* tutorial tip: slim, see-through, out of the way */
+.tip{min-height:0!important;min-width:0!important;padding:calc(var(--u)*.7) calc(var(--u)*2)!important;font-size:max(calc(var(--u)*2.2),9.5px)!important;background:rgba(10,20,42,.62)!important;border-width:1px!important;border-radius:calc(var(--u)*1.6)!important;top:calc(var(--u)*12.4 + var(--st))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.toast{top:calc(var(--u)*19.6 + var(--st))!important}
+/* fullscreen prompt: small pill in the bottom-left corner on desktop, away from the action */
+html:not(.touch) .fs{left:calc(var(--u)*2.6);transform:none;width:auto;height:calc(var(--u)*7);padding:0 calc(var(--u)*2.2) 0 calc(var(--u)*1.6);bottom:calc(var(--u)*3)}
+html:not(.touch) .fs small{display:none}
+/* top-right buttons: bigger touch targets, clear gaps so pause is never hit by accident */
+:root{--bt:max(calc(var(--u)*7.8),40px)}
+.trow{gap:calc(var(--u)*1.8)}
+.pausebtn{margin-right:calc(var(--u)*.6)}
+/* ================= pause card v2 ================= */
+#pauseScreen .pz.pcard{display:grid;grid-template-columns:minmax(190px,36%) 1fr;width:min(780px,calc(100vw - 30px));padding:0;overflow:hidden;text-align:left;border-radius:18px;max-height:calc(var(--app-h,100vh) - 18px)}
+.pHero{position:relative;min-height:100%;background-size:cover,auto 162%;background-position:center,19% 100%;background-repeat:no-repeat;border-right:1px solid rgba(140,200,255,.25);box-shadow:inset -30px 0 40px -30px #050a24}
+.pHero:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 30% 40%,transparent 50%,rgba(6,10,36,.55))}
+.pHeroTxt{position:absolute;left:16px;bottom:14px;z-index:2;line-height:1}
+.pHeroTxt b{display:block;font:800 34px/1 'Barlow Condensed','Arial Narrow',Arial,sans-serif;letter-spacing:.08em;text-shadow:0 2px 10px #000c}
+.pHeroTxt span{font:700 12px/1 Inter,'Segoe UI',Arial,sans-serif;letter-spacing:.3em;color:#9fd8ff;text-transform:uppercase}
+.pBody{padding:24px 26px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pHead .tag{letter-spacing:5px;font-size:11px;color:#8fd4ff}
+.pcard h1{margin:6px 0 2px;font-size:clamp(22px,3.4vw,32px);letter-spacing:-.5px;text-align:left}
+.pBy{font-family:'Pacifico','Brush Script MT','Segoe Script',cursive;font-size:15px;color:#ffe07a;text-shadow:0 0 12px #f0a91666}
+.pStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pStats div{padding:9px 4px 8px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff1a;text-align:center}
+.pStats b{display:block;font:800 19px/1 Inter,'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+.pStats span{display:block;margin-top:5px;font:800 8.5px/1 Inter,'Segoe UI',Arial,sans-serif;letter-spacing:1.4px;color:#8fb4d8}
+.pcard .pkeys{margin:0}
+.pcard .pz-btns{margin-top:2px}
+.pcard p{margin:0;text-align:left}
+@media (max-width:640px),(max-height:480px){
+ #pauseScreen .pz.pcard{grid-template-columns:minmax(120px,26%) 1fr;width:min(720px,calc(100vw - 20px))}
+ .pHeroTxt{left:10px;bottom:10px}.pHeroTxt b{font-size:22px}.pHeroTxt span{font-size:9px}
+ .pHero{background-size:cover,auto 178%;background-position:center,19% 100%}
+ .pBody{padding:12px 16px 12px;gap:8px}
+ .pcard h1{font-size:20px;margin:3px 0 0}.pcard h1 br{display:none}.pBy{font-size:12px}
+ .pStats div{padding:5px 2px}.pStats b{font-size:14px}.pStats span{font-size:7.5px;margin-top:3px}
+ .pcard .pkeys{display:none}
+ .pcard .pz-main{min-height:40px}.pcard .pz-btns .start{min-height:36px}
+ .pcard .pz-btns{gap:6px}
+ .pcard p{font-size:11px;line-height:1.3}
+}
 </style>
 </head>
 <body>
@@ -466,7 +508,15 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div class="set"><label>Commander</label><div class="seg two" id="setCmd"><button type="button" data-c="1">On</button><button type="button" data-c="0">Off</button></div></div>
 <p class="setNote">Auto lowers graphics by itself if the game runs slowly. Choose Low on older phones. Settings are saved on this device.</p>
 <button class="start" id="settingsBack" type="button">DONE</button></div></div>
-<div class="screen" id="pauseScreen" hidden><div class="intro pz"><div class="pz-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="4.5" height="15" rx="1.4" fill="#fff"/><rect x="14" y="4.5" width="4.5" height="15" rx="1.4" fill="#fff"/></svg></div><div class="tag">PAUSED</div><h1>TAKE A<br><span>BREATHER.</span></h1><div class="pkeys" id="pauseKeys"><div class="pk"><kbd>SPACE</kbd><span>Jump</span></div><div class="pk"><kbd>SHIFT</kbd><span>Sprint</span></div><div class="pk"><kbd>CLICK</kbd><span>Fire</span></div><div class="pk"><kbd>TAB</kbd><span>Map</span></div><div class="pk"><kbd>M</kbd><span>Sound</span></div><div class="pk"><kbd>B</kbd><span>Shop</span></div></div><p id="pauseHelp" hidden></p><div class="pz-btns"><button class="start pz-main" id="resumeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z" fill="#fff"/></svg>RESUME</button><button class="start pz-sec" id="restartBtn2" type="button">RESTART HUNT</button><button class="start pz-sec" id="pauseSettingsBtn" type="button">SETTINGS</button><button class="start pz-sec" id="pauseFsBtn" type="button" hidden>FULL SCREEN</button></div></div></div>
+<div class="screen" id="pauseScreen" hidden role="dialog" aria-label="Paused"><div class="intro pz pcard">
+<div class="pHero" id="pHero"><div class="pHeroTxt"><b>LOFI</b><span>the Yeti</span></div></div>
+<div class="pBody">
+<div class="pHead"><div class="tag">GAME PAUSED</div><h1>LOFI: <span>FROST PROTOCOL</span></h1><div class="pBy">by supremeesol</div></div>
+<div class="pStats"><div><b id="pWave">1/5</b><span>WAVE</span></div><div><b id="pScore">0</b><span>SCORE</span></div><div><b id="pBears">0</b><span>BEARS LEFT</span></div><div><b id="pHp">100</b><span>HEALTH</span></div></div>
+<div class="pkeys" id="pauseKeys"><div class="pk"><kbd>SPACE</kbd><span>Jump</span></div><div class="pk"><kbd>SHIFT</kbd><span>Sprint</span></div><div class="pk"><kbd>CLICK</kbd><span>Fire</span></div><div class="pk"><kbd>TAB</kbd><span>Map</span></div><div class="pk"><kbd>M</kbd><span>Sound</span></div><div class="pk"><kbd>B</kbd><span>Shop</span></div></div>
+<p id="pauseHelp" hidden></p>
+<div class="pz-btns"><button class="start pz-main" id="resumeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z" fill="#fff"/></svg>RESUME</button><button class="start pz-sec" id="restartBtn2" type="button">RESTART</button><button class="start pz-sec" id="pauseSettingsBtn" type="button">SETTINGS</button><button class="start pz-sec" id="pauseFsBtn" type="button" hidden>FULL SCREEN</button></div>
+</div></div></div>
 <div class="bigmap" id="bigMap" hidden><div class="bmWrap panel"><canvas id="bigMapCanvas" width="900" height="900"></canvas><div class="bmHint"><span style="color:#ff5566">&#9679;</span> bears &nbsp; <span style="color:#35c6ff">&#9679;</span> SUI coins &nbsp; <span style="color:#fff">&#9650;</span> you &nbsp;&bull;&nbsp; tap anywhere to close</div></div></div>
 <div class="screen" id="shopScreen" hidden><div class="intro pz sh"><div class="tag">SUPPLY DEPOT</div><h1>GEAR <span>UP.</span></h1><div class="sh-cash">$<span id="shopCash">0</span></div><div class="sh-list" id="shopList"></div><div class="pz-btns"><button class="start pz-main" id="shopGo" type="button">BACK TO BATTLE</button></div></div></div>
 <div class="screen" id="endScreen" hidden><div class="intro pz endc"><div class="tag" id="endTag">MISSION COMPLETE</div><div class="endBy">by supremeesol</div><h1 id="endTitle">THE FARM<br><span>IS SAFE.</span></h1><div class="endScoreBox"><small>FINAL SCORE</small><b id="endScore">0</b><span class="endBadge" id="endBadge" hidden>NEW HIGH SCORE</span></div><div class="estats"><div class="es"><b id="esWave">0</b><span>WAVE</span></div><div class="es"><b id="esKills">0</b><span>BEARS</span></div><div class="es"><b id="esCombo">0</b><span>BEST COMBO</span></div><div class="es"><b id="esAcc">0%</b><span>ACCURACY</span></div><div class="es"><b id="esCoins">0</b><span>COINS</span></div><div class="es"><b id="esTime">0:00</b><span>TIME</span></div></div><p id="endText"></p><div class="pz-btns"><button class="start pz-main" id="againBtn" type="button">PLAY AGAIN</button></div></div></div>
@@ -475,7 +525,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 const $=id=>document.getElementById(id);
 const isTouch=matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]touch=1\b/.test(location.search);
 if(isTouch)document.documentElement.classList.add('touch');
-$('rotArt').src=$('startArt').src;
+$('rotArt').src=$('startArt').src;$('pHero').style.backgroundImage='linear-gradient(180deg,rgba(6,10,36,0) 55%,rgba(6,10,36,.85)),url('+$('startArt').src+')';
 if(isTouch){$('pauseHelp').textContent='Left stick to move \u2022 drag the right side to look \u2022 tap the minimap for the full map';$('pauseHelp').hidden=false;$('pauseKeys').hidden=true}
 const startBtn=$('startBtn');let gameStartupReady=false;
 function setStart(state,label){startBtn.dataset.state=state;startBtn.disabled=state!=='ready';if(label)$('pTxt').textContent=label;startBtn.setAttribute('aria-label',state==='ready'?'Start game':(label||'Loading'))}
@@ -1750,9 +1800,13 @@ function resetRun(){
 // ---- Pause + full map ----
 let paused=false,mapOpen=false,bigMapT=0;
 const PLAY_R=WORLD_R;
+function pauseStats(){
+  let n=0;for(const b of bears)if(b.alive)n++;
+  $('pWave').textContent=(wave||1)+'/'+FINAL_WAVE;$('pScore').textContent=fmt(score);$('pBears').textContent=waveState==='active'?n:'\u2013';$('pHp').textContent=Math.ceil(hp);
+}
 function setPaused(p){
   if(!started||gameOver||mapOpen||shopOpen||p===paused)return;
-  paused=p;$('pauseScreen').hidden=!p;
+  paused=p;if(p)pauseStats();$('pauseScreen').hidden=!p;
   if(p){fireHeld=false;aimHeld=false;for(const k in keys)keys[k]=false;moveX=moveY=0;document.exitPointerLock?.()}
   else lockPointer();
   sfx.pause(p);
@@ -1822,7 +1876,7 @@ function endGame(win){
 function lockPointer(){if(isTouch)return;try{const p=canvas.requestPointerLock?.();p?.catch?.(()=>{})}catch(_){}}
 function start(){
   if(started)return;started=true;sfx.init();$('startScreen').hidden=true;
-  resetWaves();perfWait=6;showToast('Bears are coming. Get ready!');lockPointer();hideTipLater(16000);
+  resetWaves();perfWait=6;showToast('Bears are coming. Get ready!');lockPointer();hideTipLater(9000);
 }
 gameStartupReady=true;$('loadErr').hidden=true;$('pFill').style.width='100%';setStart('ready');
 // On phones, START also goes full-screen + landscape (needs this tap as the user gesture)
