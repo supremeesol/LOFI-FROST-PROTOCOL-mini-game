@@ -42,7 +42,7 @@ Five waves. One boss. Hold the line, or the Bear Market takes everything.
 - **Power-ups** — Health Pack, Shield, Rapid Fire and Coin Magnet drops from fallen bears.
 - **Mini-map and full map** — track the bears and landmarks.
 - **Settings** — music and SFX volume, look sensitivity, graphics quality (Auto / Low / Medium / High) and a Commander on/off toggle. Auto quality lowers detail if your frame rate drops.
-- **Smart TV support** — plays on Samsung, LG, Android TV and Fire TV browsers with just the TV remote. The HUD is sized for the couch and kept inside the TV's safe area, and a gentle aim assist means the D-pad is enough to land shots.
+- **Smart TV support** — plays on Samsung, LG, Android TV and Fire TV browsers with just the TV remote. The HUD is sized for the couch and kept inside the TV's safe area, and a gentle aim assist means the remote's number pad is enough to land shots.
 - **Gamepad support** — plug in or pair an Xbox, PlayStation, Switch Pro or other standard controller and play with sticks and triggers. Menus work with the controller too.
 - **Mobile-ready** — dedicated touch HUD with a movement stick and aim, jump, sprint and fire buttons, laid out to fit any screen.
 - **Installable** — works as a home-screen app (PWA) with share-preview cards for X and Telegram.
@@ -71,18 +71,19 @@ Open the game's link in your TV's web browser. TV mode switches on automatically
 
 | Action | Remote |
 |---|---|
-| Move forward / back | `▲` / `▼` |
-| Turn | `◀` / `▶` |
-| Fire | `OK` (hold to keep firing) |
-| Run | Hold `▲` (or `GREEN` to lock running on) |
-| Jump | Double-tap `▲` (or `RED`) |
-| Shop | `YELLOW` |
-| Map | `BLUE` |
+| Move forward / back | `2` / `8` (or `▲` / `▼`) |
+| Turn left / right | `4` / `6` (or `◀` / `▶`) |
+| Fire | `5` (or `OK`), hold to keep firing |
+| Run | Hold `2` (or `3` to lock running on) |
+| Jump | Double-tap `2` (or `1`) |
+| Shop | `7` |
+| Map | `9` |
+| Switch camera | `0` |
 | Pause | `BACK` or `PLAY/PAUSE` |
-| Menus | `▲ ▼ ◀ ▶` to move, `OK` to select, `BACK` to go back |
+| Menus | `2` `8` `4` `6` (or the arrows) to move, `5` or `OK` to select, `BACK` to go back |
 
-Remotes without colour buttons (Fire TV, Android TV) can use the number keys instead: `1` jump, `2` run lock, `3` shop, `4` map, `5` switch camera.
-While you hold `OK`, the game nudges your aim toward the nearest bear. A controller also works on TVs that support one.
+The colour buttons also work: `RED` jump, `GREEN` run lock, `YELLOW` shop, `BLUE` map.
+While you hold fire, the game nudges your aim toward the nearest bear, so the number pad is enough to land shots. A controller also works on TVs that support one.
 Add `?tv=1` to the link to force TV mode, or `?tv=0` to turn it off.
 
 ### Gamepad

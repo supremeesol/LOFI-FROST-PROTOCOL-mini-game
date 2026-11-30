@@ -2447,13 +2447,13 @@ const gp={x:0,y:0,sprint:false,id:null};
 }
 
 // ================= SMART TV REMOTE =================
-// Up/Down = move, Left/Right = turn, OK = fire (hold to keep firing), hold Up = run, double-tap Up = jump.
-// Colour keys: Red = jump, Green = run toggle, Yellow = shop, Blue = map. Back / Play-Pause / Menu = pause. 1-5 also work.
+// Number pad: 2 = forward, 8 = back, 4 / 6 = turn, 5 = fire (hold to keep firing), hold 2 = run, double-tap 2 = jump,
+// 1 = jump, 3 = run lock, 7 = shop, 9 = map, 0 = camera. Arrows + OK + colour keys do the same. Back / Play-Pause / Menu = pause.
 // While firing, a gentle aim assist steers toward the nearest bear so a D-pad is enough to land shots.
 const tv={u:false,d:false,l:false,r:false,tU:0,tD:0,tL:0,tR:0,tOk:0,ok:false,fwd:0,holdUp:0,holdTurn:0,lastUp:0,sprint:false,sprintLock:false,guide:false,guideT:0};
 {
   const wrap=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
-  const LEGEND=[['▲ ▼','Move'],['◀ ▶','Turn'],['OK','Fire (hold)'],['BACK','Pause'],['HOLD ▲','Run'],['▲ ▲','Jump'],['YELLOW','Shop'],['BLUE','Map']];
+  const LEGEND=[['2 · 8','Forward / Back'],['4 · 6','Turn'],['5','Fire (hold)'],['BACK','Pause'],['HOLD 2','Run'],['2 · 2','Jump'],['7','Shop'],['9','Map']];
   const TVONLY=[10009,461,403,404,405,406,412,413,417,10252,10135];
   function tvAct(e){
     const c=e.keyCode||e.which,k=e.key;
@@ -2467,7 +2467,8 @@ const tv={u:false,d:false,l:false,r:false,tU:0,tD:0,tL:0,tR:0,tOk:0,ok:false,fwd
     if(c===417||c===228||k==='MediaFastForward')return'ff';if(c===412||c===227||k==='MediaRewind')return'rw';
     if(c===427||c===33||k==='ChannelUp'||k==='PageUp')return'chup';if(c===428||c===34||k==='ChannelDown'||k==='PageDown')return'chdn';
     if(c===93||c===457||c===10135||k==='ContextMenu'||k==='Info')return'menu';
-    if(c>=49&&c<=53)return'n'+(c-48);if(c>=97&&c<=101)return'n'+(c-96);
+    {const d=c>=48&&c<=57?c-48:c>=96&&c<=105?c-96:(k&&k.length===1&&k>='0'&&k<='9'?+k:-1);
+    if(d>=0)return['cam','red','up','green','left','ok','right','yellow','down','blue'][d];}   // number pad: 2 fwd, 8 back, 4/6 turn, 5 fire, 1 jump, 3 run lock, 7 shop, 9 map, 0 camera
     return null;
   }
   function legendHTML(){return LEGEND.map(([a,b])=>'<div class="pk"><kbd>'+a+'</kbd><span>'+b+'</span></div>').join('')}
@@ -2497,7 +2498,7 @@ const tv={u:false,d:false,l:false,r:false,tU:0,tD:0,tL:0,tR:0,tOk:0,ok:false,fwd
     e.preventDefault();e.stopImmediatePropagation();
     const now=performance.now();
     // ---- overlays ----
-    if(mapOpen){if(a==='back'||a==='ok'||a==='blue'||a==='play'||a==='menu'||a==='n4')closeMap();return}
+    if(mapOpen){if(a==='back'||a==='ok'||a==='blue'||a==='play'||a==='menu')closeMap();return}
     if(root){
       ui.sync();
       switch(a){
@@ -2520,12 +2521,11 @@ const tv={u:false,d:false,l:false,r:false,tU:0,tD:0,tL:0,tR:0,tOk:0,ok:false,fwd
       case'left':tv.l=true;tv.tL=now;break;
       case'right':tv.r=true;tv.tR=now;break;
       case'ok':tv.ok=true;tv.tOk=now;if(!e.repeat){fireHeld=true;shoot()}break;
-      case'red':case'rw':case'chup':case'n1':if(!e.repeat)doJump();break;
-      case'green':case'ff':case'chdn':case'n2':if(!e.repeat){tv.sprintLock=!tv.sprintLock;showToast(tv.sprintLock?'Run lock ON':'Run lock OFF')}break;
-      case'yellow':case'n3':if(!e.repeat)openShop();break;
+      case'red':case'rw':case'chup':if(!e.repeat)doJump();break;
+      case'green':case'ff':case'chdn':if(!e.repeat){tv.sprintLock=!tv.sprintLock;showToast(tv.sprintLock?'Run lock ON':'Run lock OFF')}break;
+      case'yellow':if(!e.repeat)openShop();break;
       case'blue':if(!e.repeat)openMap();break;
-      case'n4':if(!e.repeat)openMap();break;
-      case'n5':if(!e.repeat)toggleCameraMode();break;
+      case'cam':if(!e.repeat)toggleCameraMode();break;
       case'back':case'play':case'menu':if(!e.repeat)setPaused(true);break;
     }
   },true);
