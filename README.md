@@ -42,6 +42,7 @@ Five waves. One boss. Hold the line, or the Bear Market takes everything.
 - **Power-ups** — Health Pack, Shield, Rapid Fire and Coin Magnet drops from fallen bears.
 - **Mini-map and full map** — track the bears and landmarks.
 - **Settings** — music and SFX volume, look sensitivity, graphics quality (Auto / Low / Medium / High) and a Commander on/off toggle. Auto quality lowers detail if your frame rate drops.
+- **Smart TV support** — plays on Samsung, LG, Android TV and Fire TV browsers with just the TV remote. The HUD is sized for the couch and kept inside the TV's safe area, and a gentle aim assist means the D-pad is enough to land shots.
 - **Gamepad support** — plug in or pair an Xbox, PlayStation, Switch Pro or other standard controller and play with sticks and triggers. Menus work with the controller too.
 - **Mobile-ready** — dedicated touch HUD with a movement stick and aim, jump, sprint and fire buttons, laid out to fit any screen.
 - **Installable** — works as a home-screen app (PWA) with share-preview cards for X and Telegram.
@@ -63,6 +64,26 @@ Five waves. One boss. Hold the line, or the Bear Market takes everything.
 | Map | `Tab` |
 | Pause | `P` |
 | Mute | `M` |
+
+### Smart TV remote
+
+Open the game's link in your TV's web browser. TV mode switches on automatically.
+
+| Action | Remote |
+|---|---|
+| Move forward / back | `▲` / `▼` |
+| Turn | `◀` / `▶` |
+| Fire | `OK` (hold to keep firing) |
+| Run | Hold `▲` (or `GREEN` to lock running on) |
+| Jump | Double-tap `▲` (or `RED`) |
+| Shop | `YELLOW` |
+| Map | `BLUE` |
+| Pause | `BACK` or `PLAY/PAUSE` |
+| Menus | `▲ ▼ ◀ ▶` to move, `OK` to select, `BACK` to go back |
+
+Remotes without colour buttons (Fire TV, Android TV) can use the number keys instead: `1` jump, `2` run lock, `3` shop, `4` map, `5` switch camera.
+While you hold `OK`, the game nudges your aim toward the nearest bear. A controller also works on TVs that support one.
+Add `?tv=1` to the link to force TV mode, or `?tv=0` to turn it off.
 
 ### Gamepad
 
@@ -92,6 +113,7 @@ Left thumb: movement stick. Right thumb: **Aim**, **Jump**, **Sprint** and **Fir
 - **Vanilla HTML / CSS / JavaScript**, with no framework and no bundler
 - **Web Audio API** for sound effects and wind, plus an embedded music track
 - **Service worker + web manifest** for install-to-home-screen support
+- **esbuild** at build time, to convert the code for older TV browsers
 - **Vercel** for static hosting
 
 ## 🚀 Run locally
@@ -100,7 +122,9 @@ Left thumb: movement stick. Right thumb: **Aim**, **Jump**, **Sprint** and **Fir
 git clone https://github.com/<your-username>/<your-repo>.git
 cd <your-repo>
 
-# build into dist/ (fills in the share-preview URL)
+# install the build tool, then build into dist/
+# (fills in the share-preview URL and makes the code work on older TV browsers)
+npm install
 node build.js
 
 # serve it with any static server, for example:
@@ -120,7 +144,8 @@ Then open the local address it prints. A static server is needed because the ser
 ```
 .
 ├── index.html            # the whole game (engine, world, bears, HUD, audio)
-├── build.js              # copies the site to dist/ and sets the share-preview URL
+├── build.js              # builds dist/: share-preview URL + TV-browser compatibility
+├── package.json          # build dependency (esbuild)
 ├── vercel.json           # Vercel build + cache headers
 ├── sw.js                 # service worker
 ├── manifest.webmanifest  # home-screen install config

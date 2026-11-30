@@ -429,6 +429,18 @@ html:not(.touch) .fs small{display:none}
  .pcard .pz-btns{gap:6px}
  .pcard p{font-size:11px;line-height:1.3}
 }
+
+/* ---- Smart TV: 10-foot UI, overscan-safe HUD ---- */
+html.tv{--u:max(3.4px,min(1.06vh,.6vw))}
+html.tv .hud{inset:3.4vh 3.8vw}
+html.tv .fs,html.tv #fsBtn,html.tv #pauseFsBtn,html.tv .tip,html.tv #keyhud{display:none!important}
+html.tv .pkeys{grid-template-columns:repeat(4,1fr)}
+#tvGuide .pkeys{display:flex}
+#tvGuide{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);z-index:9;pointer-events:none;opacity:0;transition:opacity .4s;background:rgba(8,16,38,.82);border:1px solid #4da6ff66;border-radius:14px;padding:1.1vh 1.6vw;max-width:92vw}
+#tvGuide.on{opacity:1}
+#tvGuide .pkeys{display:flex;flex-wrap:wrap;gap:.8vh 1.4vw;justify-content:center}
+#tvGuide .pk{display:flex;align-items:center;gap:.6vw;color:#d8e8ff;font-size:max(1.9vh,12px)}
+#tvGuide kbd{background:#16305e;border:1px solid #4da6ff88;border-radius:6px;padding:.3vh .7vw;font:700 max(1.8vh,11px) system-ui,sans-serif;color:#fff}
 </style>
 </head>
 <body>
@@ -523,7 +535,9 @@ html:not(.touch) .fs small{display:none}
 
 <script type="module">
 const $=id=>document.getElementById(id);
-const isTouch=matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]touch=1\b/.test(location.search);
+let isTV=/[?&]tv=1\b/.test(location.search)||(!/[?&]tv=0\b/.test(location.search)&&/Tizen|Web0S|WebOS|NetCast|SMART-?TV|SmartTV|HbbTV|BRAVIA|VIDAA|\bAFT[A-Z]{1,3}\b|Fire ?TV|Android ?TV|GoogleTV|CrKey|Roku|AquosBrowser|Viera|TPVision|Philips/i.test(navigator.userAgent));
+const isTouch=!isTV&&(matchMedia('(hover:none) and (pointer:coarse)').matches||/[?&]touch=1\b/.test(location.search));
+if(isTV)document.documentElement.classList.add('tv');
 if(isTouch)document.documentElement.classList.add('touch');
 $('rotArt').src=$('startArt').src;$('pHero').style.backgroundImage='linear-gradient(180deg,rgba(6,10,36,0) 55%,rgba(6,10,36,.85)),url('+$('startArt').src+')';
 if(isTouch){$('pauseHelp').textContent='Left stick to move \u2022 drag the right side to look \u2022 tap the minimap for the full map';$('pauseHelp').hidden=false;$('pauseKeys').hidden=true}
@@ -547,10 +561,11 @@ if(!THREE){setStart('error','3D engine failed');$('loadErr').hidden=false;throw 
 await stage(10,'Starting engine');
 const canvas=$('game');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:!(isTouch&&devicePixelRatio>=2),powerPreference:'high-performance'})}
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:!isTV&&!(isTouch&&devicePixelRatio>=2),powerPreference:'high-performance'})}
 catch(e){setStart('error','WebGL not available');$('loadErr').textContent='This browser could not start WebGL, which the 3D game needs.';$('loadErr').hidden=false;throw e}
 let maxDPR=isTouch?1.4:1.7;
-renderer.setPixelRatio(Math.min(devicePixelRatio,maxDPR));renderer.setSize(innerWidth,innerHeight);
+function pixRatio(){let r=Math.min(devicePixelRatio,maxDPR);if(isTV)r=Math.min(r,Math.max(.5,Math.sqrt(2.1e6/Math.max(1,innerWidth*innerHeight))));return r}
+renderer.setPixelRatio(pixRatio());renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 
@@ -1628,13 +1643,13 @@ function pushOutPond(p){if(Math.abs(p.z-BR.z)<BR.hw+.3&&p.x>BR.x0-.5&&p.x<BR.x1+
 await stage(92,'Tuning audio');
 // ---- Settings (saved on this device) ----
 const SET_KEY='lofi_frost_settings_v2';
-const settings=Object.assign({music:.56,sfx:.8,sens:1,quality:'high',cmd:true},(()=>{try{return JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(_){return {}}})());
+const settings=Object.assign({music:.56,sfx:.8,sens:1,quality:isTV?'auto':'high',cmd:true},(()=>{try{return JSON.parse(localStorage.getItem(SET_KEY))||{}}catch(_){return {}}})());
 if(!['auto','low','med','high'].includes(settings.quality))settings.quality='auto';
 for(const k of ['music','sfx'])settings[k]=Math.min(1,Math.max(0,+settings[k]||0));settings.sens=Math.min(2,Math.max(.4,+settings.sens||1));settings.cmd=settings.cmd!==false;
 function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings))}catch(_){}}
 let autoQ=null,qNow='high',perfT=0,perfN=0,perfWait=6;
 function applyQuality(){
-  const q=settings.quality==='auto'?(autoQ||'high'):settings.quality;qNow=q;
+  const q=settings.quality==='auto'?(autoQ||(isTV?'med':'high')):settings.quality;qNow=q;
   maxDPR=q==='low'?1:q==='med'?(isTouch?1.25:1.4):(isTouch?1.5:1.7);
   const shadow=q!=='low',size=q==='high'?(isTouch?1536:2048):1024;
   if(sun.castShadow!==shadow)sun.castShadow=shadow;
@@ -2331,95 +2346,94 @@ function drawMap(){
   mg.font='900 30px Arial,sans-serif';mg.textAlign='center';mg.textBaseline='middle';mg.lineWidth=5;mg.strokeStyle='#0b1a2c';mg.strokeText('N',nx,ny);mg.fillStyle='#fff';mg.fillText('N',nx,ny);
 }
 
+// ================= SHARED MENU FOCUS (gamepad + TV remote) =================
+const ui=(()=>{
+  const ROOTS=['settingsScreen','shopScreen','endScreen','pauseScreen','startScreen'];
+  let focusEl=null,focusRoot=null,moved=false;
+  const st=document.createElement('style');
+  st.textContent='.gpf{outline:3px solid #7fd0ff!important;outline-offset:3px;box-shadow:0 0 16px #4da6ffcc!important}';
+  document.head.appendChild(st);
+  const rootNow=()=>{for(const id of ROOTS){const el=$(id);if(el&&!el.hidden)return el}return null};
+  const items=root=>[...root.querySelectorAll('button,input[type=range]')].filter(b=>!b.disabled&&b.offsetParent!==null);
+  const preferred=it=>it.find(x=>x.id==='startBtn'||x.id==='resumeBtn'||x.id==='againBtn')||it[0]||null;
+  function setFocus(el){if(focusEl)focusEl.classList.remove('gpf');focusEl=el;if(el){el.classList.add('gpf');try{el.scrollIntoView({block:'nearest'})}catch(_){}}}
+  function sync(){
+    const root=rootNow();
+    if(root!==focusRoot){focusRoot=root;moved=false;if(!root){setFocus(null);return}}
+    if(!root)return;
+    const it=items(root);
+    if(!moved){const d=preferred(it);if(d!==focusEl)setFocus(d)}      // start button may become enabled after loading
+    else if(!focusEl||!it.includes(focusEl))setFocus(it[0]||null);
+  }
+  function move(dx,dy){
+    const root=rootNow();if(!root)return;sync();moved=true;
+    const it=items(root);if(!it.length)return;
+    if(focusEl&&focusEl.type==='range'&&dx){
+      const mn=+focusEl.min,mx=+focusEl.max,step=(+focusEl.step||1)*((mx-mn)>20?5:1);
+      focusEl.value=Math.max(mn,Math.min(mx,+focusEl.value+dx*step));focusEl.dispatchEvent(new Event('input',{bubbles:true}));return;
+    }
+    const i=it.indexOf(focusEl),fwd=(dy||dx)>0;
+    setFocus(it[i<0?0:(i+(fwd?1:-1)+it.length)%it.length]);
+  }
+  const select=()=>{if(focusEl)focusEl.click()};
+  function back(){
+    const root=rootNow();if(!root)return;
+    if(root.id==='settingsScreen')closeSettings();
+    else if(root.id==='shopScreen')closeShop();
+    else if(root.id==='pauseScreen')setPaused(false);
+  }
+  function clear(){setFocus(null);focusRoot=null;moved=false}
+  return{rootNow,sync,move,select,back,clear};
+})();
+
 // ================= GAMEPAD (standard mapping: Xbox / PlayStation / Switch Pro / most Android + iOS pads) =================
 // Sticks: L = move, R = look. RT/R1 = fire, LT/L1 = aim, A/Cross = jump, B/Circle = sprint (or L3), X/Square = shop,
 // Y/Triangle = camera, Select/Back = map, Start = pause. In menus: D-pad / left stick = move focus, A = select, B = back.
 const gp={x:0,y:0,sprint:false,id:null};
 {
-  const st=document.createElement('style');
-  st.textContent='.gpf{outline:3px solid #7fd0ff!important;outline-offset:3px;box-shadow:0 0 16px #4da6ffcc!important;border-radius:inherit}';
-  document.head.appendChild(st);
   const DEAD=.18;
   const dz=(x,y)=>{const m=Math.hypot(x,y);if(m<DEAD)return[0,0];const s=Math.min(1,(m-DEAD)/(1-DEAD))/m;return[x*s,y*s]};
-  let prev=[],navT=0,navHeld=false,focusEl=null,focusRoot=null;
-  const ROOTS=['settingsScreen','shopScreen','endScreen','pauseScreen','startScreen'];
-  const rootNow=()=>{for(const id of ROOTS){const el=$(id);if(el&&!el.hidden)return el}return null};
-  const items=root=>[...root.querySelectorAll('button,input[type=range]')].filter(b=>!b.disabled&&b.offsetParent!==null);
-  function setFocus(el){if(focusEl)focusEl.classList.remove('gpf');focusEl=el;if(el){el.classList.add('gpf');try{el.scrollIntoView({block:'nearest'})}catch(_){}}}
-  function clearFocus(){setFocus(null);focusRoot=null}
-  function pad(){
-    const l=navigator.getGamepads?navigator.getGamepads():[];
-    for(const p of l)if(p&&p.connected)return p;
-    return null;
-  }
+  let prev=[],navT=0,navHeld=false;
+  const pad=()=>{const l=navigator.getGamepads?navigator.getGamepads():[];for(const p of l)if(p&&p.connected)return p;return null};
   addEventListener('gamepadconnected',e=>{gp.id=e.gamepad.id;if(started&&!gameOver)showToast('Controller connected')});
-  addEventListener('gamepaddisconnected',()=>{gp.id=null;gp.x=gp.y=0;gp.sprint=false;clearFocus();if(started&&!gameOver&&!paused)setPaused(true)});
-  const back=root=>{
-    if(!root)return;
-    if(root.id==='settingsScreen')closeSettings();
-    else if(root.id==='shopScreen')closeShop();
-    else if(root.id==='pauseScreen')setPaused(false);
-  };
+  addEventListener('gamepaddisconnected',()=>{gp.id=null;gp.x=gp.y=0;gp.sprint=false;if(!isTV)ui.clear();if(started&&!gameOver&&!paused)setPaused(true)});
   window.pollGamepad=function(dt){
     const p=pad();
-    if(!p){if(prev.length)prev=[];gp.x=gp.y=0;gp.sprint=false;if(focusEl)clearFocus();return}
+    if(!p){if(prev.length)prev=[];gp.x=gp.y=0;gp.sprint=false;return}
     const b=i=>{const x=p.buttons[i];return x?(x.pressed||x.value>.5):false};
-    const pr=i=>b(i)&&!prev[i];                       // pressed this frame
+    const pr=i=>b(i)&&!prev[i];
     const ax=i=>p.axes[i]||0;
     const [lx,ly]=dz(ax(0),ax(1)),[rx,ry]=dz(ax(2),ax(3));
-    const root=rootNow();
-    // ---- menus / overlays ----
+    const root=ui.rootNow(),keep=()=>{for(let i=0;i<p.buttons.length;i++)prev[i]=b(i)};
     if(root||mapOpen){
       gp.x=gp.y=0;gp.sprint=false;
-      if(mapOpen){
-        if(pr(1)||pr(8)||pr(9))closeMap();
-      }else{
-        if(root!==focusRoot){focusRoot=root;const it=items(root);setFocus(it.find(x=>x.id==='startBtn'||x.id==='resumeBtn'||x.id==='againBtn')||it[0]||null)}
-        const it=items(root);
-        if(focusEl&&!it.includes(focusEl))setFocus(it[0]||null);
-        // directional nav with repeat
+      if(mapOpen){if(pr(1)||pr(8)||pr(9))closeMap()}
+      else{
+        ui.sync();
         navT-=dt;
-        let dx=(b(15)?1:0)-(b(14)?1:0)+(Math.abs(lx)>.6?Math.sign(lx):0);
-        let dy=(b(13)?1:0)-(b(12)?1:0)+(Math.abs(ly)>.6?Math.sign(ly):0);
-        const ndir=dx||dy;
-        if(!ndir){navT=0;navHeld=false}
-        else if(navT<=0){
-          navT=navHeld?.14:.32;navHeld=true;
-          const i=it.indexOf(focusEl);
-          if(focusEl&&focusEl.type==='range'&&dx){
-            const step=+focusEl.step||1,v=+focusEl.value+dx*step*(+focusEl.max-+focusEl.min>100?5:2);
-            focusEl.value=Math.max(+focusEl.min,Math.min(+focusEl.max,v));focusEl.dispatchEvent(new Event('input',{bubbles:true}));
-          }else if(it.length){
-            const n=(i<0?0:i+(dy||dx>0?1:-1)+it.length)%it.length;setFocus(it[n]);
-          }
-        }
-        if(pr(0)&&focusEl)focusEl.click();
-        if(pr(1))back(root);
+        const dx=(b(15)?1:0)-(b(14)?1:0)+(Math.abs(lx)>.6?Math.sign(lx):0);
+        const dy=(b(13)?1:0)-(b(12)?1:0)+(Math.abs(ly)>.6?Math.sign(ly):0);
+        if(!(dx||dy)){navT=0;navHeld=false}
+        else if(navT<=0){navT=navHeld?.14:.32;navHeld=true;ui.move(Math.sign(dx),Math.sign(dy))}
+        if(pr(0))ui.select();
+        if(pr(1))ui.back();
         if(pr(9)){
-          if(root.id==='startScreen'){$('startBtn')?.click()}
-          else if(root.id==='endScreen'){$('againBtn')?.click()}
-          else back(root);
+          if(root.id==='startScreen')$('startBtn')?.click();
+          else if(root.id==='endScreen')$('againBtn')?.click();
+          else ui.back();
         }
         if(root.id==='shopScreen'&&pr(2))closeShop();
       }
-      for(let i=0;i<p.buttons.length;i++)prev[i]=b(i);
-      return;
+      keep();return;
     }
-    if(focusEl)clearFocus();
-    // ---- gameplay ----
-    if(!started||gameOver||paused){
-      gp.x=gp.y=0;gp.sprint=false;
-      for(let i=0;i<p.buttons.length;i++)prev[i]=b(i);
-      return;
-    }
-    gp.x=lx;gp.y=ly;   // same sign convention as the touch stick: down = +y = backward
+    if(!isTV)ui.sync();
+    if(!started||gameOver||paused){gp.x=gp.y=0;gp.sprint=false;keep();return}
+    gp.x=lx;gp.y=ly;
     gp.sprint=b(10)||b(1);
-    // look (curve gives fine control near centre)
     const cv=v=>Math.sign(v)*Math.pow(Math.abs(v),1.6);
     const k=aimBlend>.5?.55:1;
     yaw-=cv(rx)*dt*3.1*k*settings.sens;
     pitch=clamp(pitch+cv(ry)*dt*2.2*k*settings.sens,-.45,.62);
-    // fire / aim (edge-driven so they don't fight mouse/touch)
     const fire=b(7)||b(5),wasFire=prev[7]||prev[5],aim=b(6)||b(4),wasAim=prev[6]||prev[4];
     if(fire&&!wasFire){fireHeld=true;shoot()}else if(!fire&&wasFire)fireHeld=false;
     if(aim&&!wasAim)aimHeld=true;else if(!aim&&wasAim)aimHeld=false;
@@ -2428,7 +2442,138 @@ const gp={x:0,y:0,sprint:false,id:null};
     if(pr(2))openShop();
     if(pr(8))openMap();
     if(pr(9))setPaused(true);
-    for(let i=0;i<p.buttons.length;i++)prev[i]=b(i);
+    keep();
+  };
+}
+
+// ================= SMART TV REMOTE =================
+// Up/Down = move, Left/Right = turn, OK = fire (hold to keep firing), hold Up = run, double-tap Up = jump.
+// Colour keys: Red = jump, Green = run toggle, Yellow = shop, Blue = map. Back / Play-Pause / Menu = pause. 1-5 also work.
+// While firing, a gentle aim assist steers toward the nearest bear so a D-pad is enough to land shots.
+const tv={u:false,d:false,l:false,r:false,tU:0,tD:0,tL:0,tR:0,tOk:0,ok:false,fwd:0,holdUp:0,holdTurn:0,lastUp:0,sprint:false,sprintLock:false,guide:false,guideT:0};
+{
+  const wrap=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a};
+  const LEGEND=[['▲ ▼','Move'],['◀ ▶','Turn'],['OK','Fire (hold)'],['BACK','Pause'],['HOLD ▲','Run'],['▲ ▲','Jump'],['YELLOW','Shop'],['BLUE','Map']];
+  const TVONLY=[10009,461,403,404,405,406,412,413,417,10252,10135];
+  function tvAct(e){
+    const c=e.keyCode||e.which,k=e.key;
+    if(c===38||k==='ArrowUp')return'up';if(c===40||k==='ArrowDown')return'down';
+    if(c===37||k==='ArrowLeft')return'left';if(c===39||k==='ArrowRight')return'right';
+    if(c===13||k==='Enter'||k==='Select')return'ok';
+    if(c===10009||c===461||c===166||c===27||c===8||k==='GoBack'||k==='BrowserBack'||k==='XF86Back'||k==='Escape'||k==='Backspace')return'back';
+    if(c===403||k==='ColorF0Red')return'red';if(c===404||k==='ColorF1Green')return'green';
+    if(c===405||k==='ColorF2Yellow')return'yellow';if(c===406||k==='ColorF3Blue')return'blue';
+    if(c===415||c===19||c===179||c===10252||k==='MediaPlayPause'||k==='MediaPlay'||k==='MediaPause')return'play';
+    if(c===417||c===228||k==='MediaFastForward')return'ff';if(c===412||c===227||k==='MediaRewind')return'rw';
+    if(c===427||c===33||k==='ChannelUp'||k==='PageUp')return'chup';if(c===428||c===34||k==='ChannelDown'||k==='PageDown')return'chdn';
+    if(c===93||c===457||c===10135||k==='ContextMenu'||k==='Info')return'menu';
+    if(c>=49&&c<=53)return'n'+(c-48);if(c>=97&&c<=101)return'n'+(c-96);
+    return null;
+  }
+  function legendHTML(){return LEGEND.map(([a,b])=>'<div class="pk"><kbd>'+a+'</kbd><span>'+b+'</span></div>').join('')}
+  function applyTVUI(){
+    document.documentElement.classList.add('tv');document.documentElement.classList.remove('touch');
+    const pk=$('pauseKeys');if(pk){pk.innerHTML=legendHTML();pk.hidden=false}
+    const ph=$('pauseHelp');if(ph)ph.hidden=true;
+  }
+  window.enableTV=function(){if(isTV)return;isTV=true;applyTVUI();onResize()};
+  if(isTV)applyTVUI();
+  // wrapped Samsung/LG apps must register extra keys before they are delivered
+  try{if(window.tizen&&tizen.tvinputdevice)['ColorF0Red','ColorF1Green','ColorF2Yellow','ColorF3Blue','MediaPlayPause','MediaRewind','MediaFastForward','ChannelUp','ChannelDown','Info','1','2','3','4','5'].forEach(k=>{try{tizen.tvinputdevice.registerKey(k)}catch(_){}})}catch(_){}
+
+  // on-screen remote cheat-sheet at the start of a run
+  let guideEl=null;
+  function showGuide(){
+    if(!guideEl){guideEl=document.createElement('div');guideEl.id='tvGuide';document.body.appendChild(guideEl)}
+    guideEl.innerHTML='<div class="pkeys">'+legendHTML()+'</div>';guideEl.classList.add('on');tv.guideT=14;
+  }
+  function hideGuide(){if(guideEl)guideEl.classList.remove('on');tv.guideT=0}
+
+  addEventListener('keydown',e=>{
+    const a=tvAct(e);if(!a)return;
+    if(!isTV){if(TVONLY.indexOf(e.keyCode)<0)return;enableTV()}
+    const root=ui.rootNow();
+    if(a==='back'&&(!root||root.id==='startScreen'||root.id==='endScreen')&&!mapOpen&&!(started&&!gameOver&&!paused))return;  // let the browser handle Back on the title / end screen
+    e.preventDefault();e.stopImmediatePropagation();
+    const now=performance.now();
+    // ---- overlays ----
+    if(mapOpen){if(a==='back'||a==='ok'||a==='blue'||a==='play'||a==='menu'||a==='n4')closeMap();return}
+    if(root){
+      ui.sync();
+      switch(a){
+        case'up':ui.move(0,-1);break;case'down':ui.move(0,1);break;
+        case'left':ui.move(-1,0);break;case'right':ui.move(1,0);break;
+        case'ok':ui.select();break;
+        case'back':ui.back();break;
+        case'play':case'menu':
+          if(root.id==='startScreen')$('startBtn').click();else if(root.id==='endScreen')$('againBtn')?.click();else ui.back();break;
+        case'yellow':if(root.id==='shopScreen')closeShop();break;
+      }
+      return;
+    }
+    if(!started||gameOver||paused)return;
+    // ---- gameplay ----
+    if(tv.guideT>0&&(a==='ok'||a==='back'||a==='play'))hideGuide();
+    switch(a){
+      case'up':if(!e.repeat){if(now-tv.lastUp<330)doJump();tv.lastUp=now}tv.u=true;tv.tU=now;break;
+      case'down':tv.d=true;tv.tD=now;break;
+      case'left':tv.l=true;tv.tL=now;break;
+      case'right':tv.r=true;tv.tR=now;break;
+      case'ok':tv.ok=true;tv.tOk=now;if(!e.repeat){fireHeld=true;shoot()}break;
+      case'red':case'rw':case'chup':case'n1':if(!e.repeat)doJump();break;
+      case'green':case'ff':case'chdn':case'n2':if(!e.repeat){tv.sprintLock=!tv.sprintLock;showToast(tv.sprintLock?'Run lock ON':'Run lock OFF')}break;
+      case'yellow':case'n3':if(!e.repeat)openShop();break;
+      case'blue':if(!e.repeat)openMap();break;
+      case'n4':if(!e.repeat)openMap();break;
+      case'n5':if(!e.repeat)toggleCameraMode();break;
+      case'back':case'play':case'menu':if(!e.repeat)setPaused(true);break;
+    }
+  },true);
+  addEventListener('keyup',e=>{
+    if(!isTV)return;
+    const a=tvAct(e);if(!a)return;
+    if(a==='up')tv.u=false;else if(a==='down')tv.d=false;else if(a==='left')tv.l=false;else if(a==='right')tv.r=false;
+    else if(a==='ok'){tv.ok=false;if(started)fireHeld=false}
+  },true);
+
+  const _d=new THREE.Vector3();
+  window.tvUpdate=function(dt){
+    if(!isTV)return;
+    ui.sync();
+    const play=started&&!gameOver&&!paused&&!mapOpen&&!shopOpen&&!ui.rootNow();
+    if(!play){tv.u=tv.d=tv.l=tv.r=tv.ok=false;tv.fwd=0;tv.sprint=false;tv.holdUp=tv.holdTurn=0;if(tv.guideT>0)hideGuide();return}
+    if(!tv.guide){tv.guide=true;showGuide()}
+    if(tv.guideT>0){tv.guideT-=dt;if(tv.guideT<=0)hideGuide()}
+    // remotes that never send key-up: treat a key as released if its auto-repeat stops for a while
+    const now=performance.now(),TO=800;
+    if(tv.u&&now-tv.tU>TO)tv.u=false;if(tv.d&&now-tv.tD>TO)tv.d=false;
+    if(tv.l&&now-tv.tL>TO)tv.l=false;if(tv.r&&now-tv.tR>TO)tv.r=false;
+    if(tv.ok&&now-tv.tOk>TO){tv.ok=false;fireHeld=false}
+    tv.fwd=(tv.u?1:0)-(tv.d?1:0);
+    tv.holdUp=tv.u?tv.holdUp+dt:0;
+    const turn=(tv.r?1:0)-(tv.l?1:0);
+    tv.holdTurn=turn?tv.holdTurn+dt:0;
+    if(turn)yaw-=turn*(1.5+Math.min(1.4,tv.holdTurn*2.2))*dt*settings.sens*(aimBlend>.5?.55:1);
+    tv.sprint=(tv.sprintLock&&tv.fwd>0)||(tv.u&&tv.holdUp>.8);
+    // aim assist while firing
+    if(fireHeld){
+      let best=null,ba=.7;
+      for(const b of bears){
+        if(!b.alive)continue;
+        const dx=b.group.position.x-player.pos.x,dz=b.group.position.z-player.pos.z,d=Math.hypot(dx,dz);
+        if(d<2||d>70)continue;
+        const ang=Math.abs(wrap(Math.atan2(-dx,-dz)-yaw));
+        if(ang<ba){ba=ang;best=b}
+      }
+      if(best){
+        const dx=best.group.position.x-camera.position.x,dz=best.group.position.z-camera.position.z;
+        yaw+=clamp(wrap(Math.atan2(-dx,-dz)-yaw),-2.4*dt,2.4*dt);
+        camera.getWorldDirection(_d);
+        const ty=best.group.position.y+(best.boss?3:1.4),dy=ty-camera.position.y,h=Math.hypot(dx,dz)||1;
+        const want=Math.atan2(dy,h)-Math.asin(clamp(_d.y,-1,1));            // positive = target is above the current aim
+        pitch=clamp(pitch-clamp(want,-.9*dt*3,.9*dt*3),-.45,.62);
+      }
+    }
   };
 }
 
@@ -2438,10 +2583,10 @@ function updatePlayer(dt){
   if(started&&!gameOver){
     if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);
     if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);
-    move.addScaledVector(forward,-(moveY+gp.y));move.addScaledVector(right,moveX+gp.x);
+    move.addScaledVector(forward,-(moveY+gp.y)+tv.fwd);move.addScaledVector(right,moveX+gp.x);
     if(move.lengthSq()>1)move.normalize();
   }
-  const sprint=(keys.ShiftLeft||keys.ShiftRight||sprintTouch||gp.sprint)&&aimBlend<.3;
+  const sprint=(keys.ShiftLeft||keys.ShiftRight||sprintTouch||gp.sprint||tv.sprint)&&aimBlend<.3;
   let speed=(sprint?11.2:7.2)*(aimBlend>.5?.6:1)*(1+.06*up.speed),mv=move;
   const onBridge=Math.abs(player.pos.z-BR.z)<BR.hw&&player.pos.x>BR.x0&&player.pos.x<BR.x1;
   const inWater=!onBridge&&player.pos.y<.5&&((player.pos.x-POND.x)/POND.rx)**2+((player.pos.z-POND.z)/POND.rz)**2<1;
@@ -2597,12 +2742,12 @@ function update(dt){
 }
 function animate(){
   requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),(window.__dbg&&window.__dbg.dtCap)||.05);time+=dt;for(const b of blinkers)b.update(time);pollGamepad(dt);
+  const dt=Math.min(clock.getDelta(),(window.__dbg&&window.__dbg.dtCap)||.05);time+=dt;for(const b of blinkers)b.update(time);pollGamepad(dt);tvUpdate(dt);
   if(!paused){update(dt);perfWatch(dt)}if(mapOpen&&(++bigMapT%4===0))drawBigMap();renderer.render(scene,camera);
 }
 updateHUD();drawMap();animate();
-function onResize(){if(!innerWidth||!innerHeight)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,maxDPR));renderer.setSize(innerWidth,innerHeight)}
-if(/[?&]debug=1\b/.test(location.search))window.__dbg={god:false,bears,bossBear,player,startWave,waveCleared,
+function onResize(){if(!innerWidth||!innerHeight)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(pixRatio());renderer.setSize(innerWidth,innerHeight)}
+if(/[?&]debug=1\b/.test(location.search))window.__dbg={get yaw(){return yaw},get pitch(){return pitch},get fireHeld(){return fireHeld},get paused(){return paused},get tvfwd(){return tv.fwd},god:false,bears,bossBear,player,startWave,waveCleared,
   get wave(){return wave},get state(){return waveState},get hp(){return hp},get q(){return qNow},get alive(){return bears.filter(b=>b.alive).length},
   killAll(){for(const b of bears)if(b.alive){b.alive=false;b.dying=1.6}},setWave(n){finished=false;wave=n-1;waveState='break';breakT=.2},tp(x,z){player.pos.set(x,0,z)}};
 addEventListener('resize',onResize);
