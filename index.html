@@ -1379,79 +1379,161 @@ for(let i=0,n=0;n<0&&i<4000;i++){const x=rand(-160,160),z=rand(-160,160);if(Math
 // The original single farm access road is replaced by the connected city grid above.
 
 await stage(70,'Rigging Lofi');
-// ---- Lofi: shaggy, blue-footed Yeti ----
-// Local forward is +Z. Keep lofi, legs and gunPivot stable for game systems.
+// ---- Lofi: cyber-yeti (user's design) — spiky white fur, blue face + goggles, navy Sui hoodie, buckled boots, neon rifle ----
+// Local forward is +Z (camera sees his back). Keep lofi, legs and gunPivot stable for game systems.
 const lofi=new THREE.Group();lofi.name="Lofi the Yeti";scene.add(lofi);
-const furMat=new THREE.MeshStandardMaterial({color:0xf8f8ff,roughness:.98});
-const furShade=new THREE.MeshStandardMaterial({color:0xdfe1f4,roughness:1});
-const skinBlue=new THREE.MeshStandardMaterial({color:0x2998f5,roughness:.68});
-const skinLight=new THREE.MeshStandardMaterial({color:0x48b5ff,roughness:.62});
-const maskBlue=new THREE.MeshStandardMaterial({color:0x359ef5,roughness:.62});
-const muzzleBlue=new THREE.MeshStandardMaterial({color:0x2e96ee,roughness:.66});
-const eyeWhite=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3});
-const pupilMat=new THREE.MeshStandardMaterial({color:0x05080c,roughness:.18});
-function lofiBall(parent,geo,material,pos,scale,rot){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+const furMat=new THREE.MeshStandardMaterial({color:0xf6f7ff,roughness:.97});
+const furShade=new THREE.MeshStandardMaterial({color:0xd9dcf2,roughness:1});
+const hairMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95,flatShading:true});
+const skinBlue=new THREE.MeshStandardMaterial({color:0x1f8cf0,roughness:.55});
+const skinLight=new THREE.MeshStandardMaterial({color:0x33a2f4,roughness:.5});
+const jacketMat=new THREE.MeshStandardMaterial({color:0x182858,roughness:.78});
+const jacketLight=new THREE.MeshStandardMaterial({color:0x1b2d62,roughness:.8});
+const strapMat=new THREE.MeshStandardMaterial({color:0x070c1c,roughness:.55,metalness:.15});
+const buckleMat=new THREE.MeshStandardMaterial({color:0x1b3f9e,roughness:.4,metalness:.4});
+const bootMat=new THREE.MeshStandardMaterial({color:0x131f42,roughness:.7});
+const neonMat=new THREE.MeshStandardMaterial({color:0x0a58d8,emissive:0x1670ff,emissiveIntensity:1.15,roughness:.35});
+const lensMat=new THREE.MeshStandardMaterial({color:0x04070c,roughness:.08,metalness:.6});
+function lofiBall(parent,geo,material,pos,scale,rot,shadow=true){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.scale.set(...scale);if(rot)m.rotation.set(...rot);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m}
 const tuftGeo=new THREE.CapsuleGeometry(.15,.18,5,10),sphereGeo=new THREE.SphereGeometry(1,18,14);
-// A defined, tapered body keeps a humanoid silhouette instead of a round snowman.
-lofiBall(lofi,new THREE.CapsuleGeometry(.48,1.10,7,14),furMat,[0,1.76,0],[1.24,1,.9]);
-lofiBall(lofi,sphereGeo,furMat,[0,2.34,0],[.88,.52,.67]);
-lofiBall(lofi,sphereGeo,furMat,[0,1.04,.02],[.62,.42,.56]);
-// Back ruff and layered rounded locks: white with cool lavender depth between layers.
-for(let row=0;row<5;row++)for(let i=0;i<11;i++){
-  const x=(i-5)*.145, y=2.55-row*.29 + Math.cos(i*1.7+row)*.035;
-  const z=-.49-(1-Math.abs(i-5)/6)*.105;
-  const lock=lofiBall(lofi,tuftGeo,(i+row)%4===0?furShade:furMat,[x,y,z],[.78,1.25,.68],[.18+(row%2)*.12,0,(i-5)*-.055]);
-  lock.rotation.x=Math.PI+.18;
+const spikeGeo=new THREE.ConeGeometry(1,1,5);spikeGeo.translate(0,.5,0);   // base at origin, tip along +Y
+const _o=new THREE.Object3D(),_c=new THREE.Color(),_up=new THREE.Vector3(0,1,0);
+// One instanced draw call of low-poly fur spikes. spikes: [{p:[x,y,z], d:[x,y,z], len, w, shade}]
+function spikeCloud(parent,spikes){
+  const im=new THREE.InstancedMesh(spikeGeo,hairMat,spikes.length);
+  spikes.forEach((s,i)=>{
+    _o.position.set(...s.p);
+    _o.quaternion.setFromUnitVectors(_up,new THREE.Vector3(...s.d).normalize());
+    _o.rotateY(s.r||0);
+    _o.scale.set(s.w,s.len,s.w*.7);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);
+    im.setColorAt(i,_c.setHex(s.shade?0xcfd4ee:0xffffff));
+  });
+  im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;im.frustumCulled=false;im.castShadow=false;im.receiveShadow=false;parent.add(im);return im;
 }
-// Smaller head, blue ears, and a friendly blue face on the front.
-const head=lofiBall(lofi,sphereGeo,furMat,[0,3.05,.02],[.62,.72,.60]);
+let _seed=7;const rnd=()=>{_seed=(_seed*16807)%2147483647;return(_seed-1)/2147483646};
+
+// ---------- torso: navy hoodie jacket ----------
+lofiBall(lofi,new THREE.CapsuleGeometry(.5,1.0,8,18),jacketMat,[0,1.86,0],[1.26,1,.9]);
+lofiBall(lofi,sphereGeo,jacketMat,[0,2.3,.08],[.8,.46,.44]);                                   // chest / upper back bulk
+lofiBall(lofi,new THREE.CylinderGeometry(.6,.7,.34,24,1,true),jacketMat,[0,1.3,0],[1.14,1,.86]).material.side=THREE.DoubleSide; // jacket skirt/hem
+for(const side of [-1,1])lofiBall(lofi,sphereGeo,jacketMat,[side*.7,2.4,0],[.34,.36,.36]);   // shoulders
+// belts: waist band + diagonal chest strap detail
+lofiBall(lofi,new THREE.CylinderGeometry(.66,.68,.13,24),strapMat,[0,1.34,0],[1.18,1,.88]);
+lofiBall(lofi,new THREE.CylinderGeometry(.67,.67,.045,24),strapMat,[0,1.14,0],[1.2,1,.9]);
+box(.2,.17,.06,buckleMat,0,1.34,.77,lofi);                                                    // front buckle
+for(const side of [-1,1]){box(.17,.22,.12,strapMat,side*.8,1.34,-.12,lofi);box(.11,.15,.07,buckleMat,side*.8,1.34,-.2,lofi)} // hip clips
+box(.3,.24,.14,strapMat,.62,1.2,-.55,lofi);                                                  // back pouch
+// hood: big bunched hood behind the neck + high collar around the chin
+lofiBall(lofi,sphereGeo,jacketLight,[0,2.78,-.36],[.62,.4,.38]);
+{const col=lofiBall(lofi,new THREE.CylinderGeometry(.5,.62,.5,24,1,true),jacketMat,[0,2.82,.02],[1.05,1,.92]);col.material=jacketMat.clone();col.material.side=THREE.DoubleSide;
+ const rim=lofiBall(lofi,new THREE.TorusGeometry(.5,.055,8,26),jacketLight,[0,3.07,.02],[1.05,1,.92],[Math.PI/2,0,0])}
+// glowing Sui drop on the back
+{
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+  g.translate(128,128);g.lineCap='round';g.lineJoin='round';
+  const drop=()=>{g.beginPath();g.moveTo(0,-104);g.bezierCurveTo(30,-70,86,-28,86,28);g.bezierCurveTo(86,76,50,106,0,106);g.bezierCurveTo(-50,106,-86,76,-86,28);g.bezierCurveTo(-86,-28,-30,-70,0,-104);g.closePath()};
+  g.shadowColor='#2aa8ff';g.shadowBlur=22;g.strokeStyle='#2fa8ff';g.lineWidth=16;drop();g.stroke();
+  g.shadowBlur=14;g.lineWidth=14;g.beginPath();g.moveTo(-48,16);g.bezierCurveTo(-48,-24,20,-14,20,22);g.bezierCurveTo(20,56,-20,52,-24,34);g.stroke();
+  g.beginPath();g.moveTo(48,14);g.bezierCurveTo(54,40,24,66,2,56);g.stroke();
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  const len=1.05;
+  const logo=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,.72,24,1,true,Math.PI-len/2,len),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  logo.scale.set(1.26,1,.9);logo.position.set(0,1.9,0);lofi.add(logo);
+}
+
+// ---------- head: spiky white hair, blue face, goggles, curled blue ears ----------
+const headC=[0,3.2,.02], hr=[.6,.66,.58];
+lofiBall(lofi,sphereGeo,furMat,headC,hr);
+lofiBall(lofi,sphereGeo,skinBlue,[0,3.14,.2],[.46,.52,.44]);                                 // blue face
+lofiBall(lofi,sphereGeo,skinLight,[0,2.96,.56],[.3,.2,.16]);                                 // muzzle
+lofiBall(lofi,sphereGeo,skinLight,[0,3.05,.68],[.11,.085,.08]);                              // nose
+{const sm=lofiBall(lofi,new THREE.TorusGeometry(.17,.022,6,18,Math.PI),pupilMatSafe(),[0,2.9,.7],[1,.7,1],[0,0,Math.PI]);sm.castShadow=false}
+function pupilMatSafe(){return pupilMatSafe.m||(pupilMatSafe.m=new THREE.MeshStandardMaterial({color:0x05080c,roughness:.3}))}
+// goggles
+lofiBall(lofi,new THREE.TorusGeometry(.62,.055,8,28),strapMat,[0,3.3,.0],[1,1,.95],[Math.PI/2,0,0]);          // strap round the head
 for(const side of [-1,1]){
-  lofiBall(lofi,sphereGeo,skinBlue,[side*.59,3.06,0],[.19,.29,.18]);
-  lofiBall(lofi,sphereGeo,maskBlue,[side*.64,3.06,.075],[.10,.17,.09]);
-  lofiBall(lofi,tuftGeo,furMat,[side*.14,3.57,-.02],[.65,.8,.65],[0,0,side*-.12]);
+  lofiBall(lofi,sphereGeo,skinBlue,[side*.6,3.16,.02],[.14,.26,.22]);                                          // ear base
+  lofiBall(lofi,new THREE.TorusGeometry(.2,.08,10,20),skinBlue,[side*.7,3.18,-.02],[1,1.05,1],[0,Math.PI/2,0]);  // curled ear ring
+  lofiBall(lofi,new THREE.BoxGeometry(.1,.2,.1),strapMat,[side*.57,3.3,.15],[1,1,1],[0,side*-.5,0]);           // goggle side clip
 }
-lofiBall(lofi,sphereGeo,maskBlue,[0,3.08,.50],[.48,.32,.22]);
-for(const side of [-1,1]){
-  lofiBall(lofi,sphereGeo,eyeWhite,[side*.19,3.13,.66],[.16,.14,.07]);
-  lofiBall(lofi,sphereGeo,pupilMat,[side*.19,3.13,.72],[.075,.095,.035]);
+lofiBall(lofi,new THREE.TorusGeometry(.3,.05,10,28),neonMat,[0,3.29,.55],[1.5,.62,.7]);                         // wide glowing visor rim
+lofiBall(lofi,sphereGeo,lensMat,[0,3.29,.575],[.45,.185,.06]);                                                  // dark visor lens
+// hair: swept-back spikes covering crown, back and temples (face area left open)
+{
+  const sp=[],N=130;
+  for(let i=0;i<N;i++){
+    const t=(i+.5)/N, y=1-t*1.35, rad=Math.sqrt(Math.max(0,1-y*y)), a=i*2.399963;
+    const n=new THREE.Vector3(Math.cos(a)*rad,y,Math.sin(a)*rad);
+    if(n.z>.2&&n.y<.62)continue;            // keep the face clear
+    if(n.y<-.25)continue;
+    const p=[headC[0]+n.x*hr[0]*.92,headC[1]+n.y*hr[1]*.92,headC[2]+n.z*hr[2]*.92];
+    const d=n.clone().multiplyScalar(1).add(new THREE.Vector3(0,.35,-.8)).normalize();
+    const crown=Math.max(0,n.y);
+    sp.push({p,d:[d.x,d.y,d.z],len:.32+crown*.22+rnd()*.16,w:.27+rnd()*.09,shade:rnd()<.22,r:rnd()*6});
+  }
+  // upswept front tufts + back mane streaming down behind the hood
+  for(let i=0;i<9;i++){const x=(i-4)*.12;sp.push({p:[x,3.72,.18],d:[x*.5,1,.25+rnd()*.2],len:.4+rnd()*.2,w:.22,shade:i%3===0,r:rnd()*6})}
+  for(let i=0;i<14;i++){const a=(i/13-.5)*2.4;sp.push({p:[Math.sin(a)*.5,3.12+rnd()*.25,-.5],d:[Math.sin(a)*.5,-.15+rnd()*.3,-1],len:.5+rnd()*.3,w:.24,shade:rnd()<.3,r:rnd()*6})}
+  spikeCloud(lofi,sp);
 }
-lofiBall(lofi,sphereGeo,skinBlue,[0,2.98,.72],[.15,.12,.09]);
-lofiBall(lofi,sphereGeo,muzzleBlue,[0,2.78,.56],[.38,.20,.22]);
-lofiBall(lofi,sphereGeo,pupilMat,[0,2.76,.73],[.30,.09,.06]);
-// Long separate legs with soft fur layers and blue, broad feet.
+
+// ---------- legs: fluffy white fur, chunky buckled boots ----------
 const legs=[];
 for(const side of [-1,1]){
-  const hip=new THREE.Group();hip.position.set(side*.31,1.02,0);
-  lofiBall(hip,new THREE.CapsuleGeometry(.23,.72,6,10),furMat,[0,-.48,0],[1,1,1]);
-  for(let j=0;j<4;j++){
-    const lock=lofiBall(hip,tuftGeo,j%3===0?furShade:furMat,[(j-1.5)*.12,-.48-(j%2)*.19,-.11],[.78,1.05,.72],[-.12,0,(j-1.5)*.12]);
-    lock.rotation.x=Math.PI+.12;
+  const hip=new THREE.Group();hip.position.set(side*.32,1.04,0);
+  lofiBall(hip,new THREE.CapsuleGeometry(.26,.3,6,12),furMat,[0,-.22,0],[1,1,1]);
+  const sp=[];
+  for(let ring=0;ring<2;ring++)for(let k=0;k<10;k++){const a=k/10*6.283+ring*.45,r=.27,y=-.04-ring*.2;
+    sp.push({p:[Math.cos(a)*r,y,Math.sin(a)*r],d:[Math.cos(a)*.7,-1,Math.sin(a)*.7],len:.26+rnd()*.1,w:.15,shade:(k+ring)%4===0,r:rnd()*6})}
+  spikeCloud(hip,sp);
+  // boot
+  const shaft=lofiBall(hip,new THREE.CylinderGeometry(.33,.37,.72,18),bootMat,[0,-.66,0],[1,1,1.08]);
+  lofiBall(hip,sphereGeo,bootMat,[0,-.88,.26],[.36,.19,.5]);                                    // toe
+  box(.66,.08,1.0,strapMat,0,-.985,.15,hip);                                                     // sole
+  for(const [y,h] of [[-.44,.1],[-.62,.1],[-.8,.1]]){
+    lofiBall(hip,new THREE.CylinderGeometry(.35,.37,h,18),strapMat,[0,y,0],[1,1,1.08]);       // strap bands
+    box(.09,.12,.14,buckleMat,side*.375,y,.0,hip);                                               // buckles
   }
-  lofiBall(hip,sphereGeo,skinBlue,[0,-.88,.22],[.34,.18,.48]);
-  for(let j=0;j<4;j++)lofiBall(hip,sphereGeo,skinLight,[(j-1.5)*.13,-.92,.52],[.10,.09,.20]);
-  lofi.add(hip);legs.push(hip);
+  const dia=box(.025,.17,.17,neonMat,side*.37,-.88,.2,hip);dia.rotation.x=Math.PI/4;           // glowing diamond emblem
+    lofi.add(hip);legs.push(hip);
 }
+
 // Limb helper for the weapon pose and anatomy.
 const Yaxis=new THREE.Vector3(0,1,0);
 function limb(a,b,radius,m,parent){const d=new THREE.Vector3().subVectors(b,a),len=d.length(),q=new THREE.Quaternion().setFromUnitVectors(Yaxis,d.clone().normalize());const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,Math.max(.01,len-radius*2),6,10),m);mesh.position.copy(a).addScaledVector(d,.5);mesh.quaternion.copy(q);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
-// Fur-covered shoulders taper into long arms that meet the rifle in a two-hand grip.
-for(const side of [-1,1])lofiBall(lofi,sphereGeo,furMat,[side*.69,2.40,0],[.37,.42,.42]);
-// Existing plasma rifle and muzzle effects are retained unchanged.
+
+// ---------- neon plasma rifle ----------
 const gunPivot=new THREE.Group();gunPivot.position.set(-.3,1.95,.55);lofi.add(gunPivot);
 const rifle=new THREE.Group();
-box(.13,.16,1.45,dark,0,0,0,rifle);box(.09,.1,.75,mat(0x343b45),0,0,.92,rifle);box(.11,.25,.22,woodLight,0,-.18,-.2,rifle);box(.07,.35,.12,black,0,-.2,.35,rifle);
-box(.055,.055,.8,black,0,.12,1.28,rifle);box(.18,.12,.22,glass,0,.2,.28,rifle);box(.055,.055,.5,mat(0x8796a6,.35,.55),0,.11,-.25,rifle);box(.12,.38,.16,black,0,-.34,-.12,rifle);
-{const pm=new THREE.MeshStandardMaterial({color:0x2aa0ff,emissive:0x1b8cff,emissiveIntensity:2.2});box(.2,.2,.14,pm,0,0,1.0,rifle);box(.2,.2,.14,pm,0,0,1.3,rifle);box(.16,.16,.3,pm,0,0,1.62,rifle)}
+box(.14,.18,1.35,dark,0,0,0,rifle);box(.1,.11,.8,mat(0x232a38),0,0,.95,rifle);box(.12,.26,.24,strapMat,0,-.18,-.2,rifle);box(.07,.35,.12,black,0,-.2,.35,rifle);
+box(.06,.06,.8,black,0,.12,1.28,rifle);box(.19,.12,.22,glass,0,.2,.28,rifle);box(.12,.38,.16,black,0,-.34,-.12,rifle);
+{const tubeGeo=new THREE.CylinderGeometry(.075,.075,1.5,12);
+ for(const sx of [-1,1]){const t=new THREE.Mesh(tubeGeo,neonMat);t.rotation.x=Math.PI/2;t.position.set(sx*.12,.0,.75);rifle.add(t)}
+ for(const z of [.2,.58,.96,1.34])box(.36,.26,.1,strapMat,0,0,z,rifle);                          // clamps over the neon cells
+ box(.2,.2,.14,neonMat,0,0,1.64,rifle);box(.16,.16,.3,neonMat,0,0,1.72,rifle)}
 rifle.scale.set(1.28,1.22,1.3);gunPivot.add(rifle);
-// Sleeves, palms and curled fingers are part of the gun pivot, so the grip
-// follows aiming and recoil instead of leaving the rifle floating in front.
+// Sleeves, belts, fur cuffs and blue mitts are part of the gun pivot, so the grip follows aiming and recoil.
 const gripPoint=new THREE.Vector3(0,-.16,-.13), supportPoint=new THREE.Vector3(-.02,.015,.78);
-limb(new THREE.Vector3(-.40,.47,-.55),new THREE.Vector3(-.20,.18,.16),.18,furMat,gunPivot);
-limb(new THREE.Vector3(-.20,.18,.16),gripPoint,.145,furMat,gunPivot);
-limb(new THREE.Vector3(1.0,.46,-.55),new THREE.Vector3(.36,.20,.38),.18,furMat,gunPivot);
-limb(new THREE.Vector3(.36,.20,.38),supportPoint,.145,furMat,gunPivot);
+function lofiArm(shoulder,elbow,hand,patch){
+  limb(shoulder,elbow,.19,jacketMat,gunPivot);
+  limb(elbow,hand.clone().lerp(elbow,.28),.165,jacketMat,gunPivot);
+  const cuffAt=hand.clone().lerp(elbow,.3);
+  const dir=new THREE.Vector3().subVectors(hand,elbow).normalize(),q=new THREE.Quaternion().setFromUnitVectors(Yaxis,dir);
+  const strap=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.09,14),strapMat);strap.position.copy(elbow).lerp(cuffAt,.45);strap.quaternion.copy(q);gunPivot.add(strap);
+  const buck=new THREE.Mesh(new THREE.BoxGeometry(.1,.11,.1),buckleMat);buck.position.copy(strap.position).add(new THREE.Vector3(patch*-.2,.0,0));gunPivot.add(buck);
+  lofiBall(gunPivot,sphereGeo,furMat,[cuffAt.x,cuffAt.y,cuffAt.z],[.2,.2,.2]);                    // white fur cuff
+}
+lofiArm(new THREE.Vector3(-.40,.47,-.55),new THREE.Vector3(-.20,.18,.16),gripPoint,1);
+lofiArm(new THREE.Vector3(1.0,.46,-.55),new THREE.Vector3(.36,.20,.38),supportPoint,-1);
+{ // glowing shoulder patch on the outer left sleeve
+  const sh=new THREE.Shape();sh.moveTo(-.1,.12);sh.lineTo(.1,.12);sh.lineTo(.1,-.03);sh.lineTo(0,-.14);sh.lineTo(-.1,-.03);sh.closePath();
+  const pa=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0x0a1a3a,roughness:.4,metalness:.3,side:THREE.DoubleSide}));
+  pa.position.set(-.53,.4,-.22);pa.rotation.y=-Math.PI/2;gunPivot.add(pa);
+  const sh2=new THREE.Shape();sh2.moveTo(0,.07);sh2.lineTo(.055,-.015);sh2.lineTo(-.055,-.015);sh2.closePath();
+  const pb=new THREE.Mesh(new THREE.ShapeGeometry(sh2),neonMat);pb.position.set(-.535,.4,-.22);pb.rotation.y=-Math.PI/2;gunPivot.add(pb);
+}
 function glove(parent,p,forward=0){
-  lofiBall(parent,sphereGeo,skinBlue,[p.x,p.y,p.z],[.17,.15,.19]);
+  lofiBall(parent,sphereGeo,skinBlue,[p.x,p.y,p.z],[.18,.16,.2]);
   for(let j=0;j<4;j++){
     const f=lofiBall(parent,sphereGeo,skinLight,[p.x-.105+j*.07,p.y-.075,p.z+.10+forward],[.055,.075,.115]);
     f.rotation.z=(j-1.5)*-.10;
