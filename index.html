@@ -2331,16 +2331,117 @@ function drawMap(){
   mg.font='900 30px Arial,sans-serif';mg.textAlign='center';mg.textBaseline='middle';mg.lineWidth=5;mg.strokeStyle='#0b1a2c';mg.strokeText('N',nx,ny);mg.fillStyle='#fff';mg.fillText('N',nx,ny);
 }
 
+// ================= GAMEPAD (standard mapping: Xbox / PlayStation / Switch Pro / most Android + iOS pads) =================
+// Sticks: L = move, R = look. RT/R1 = fire, LT/L1 = aim, A/Cross = jump, B/Circle = sprint (or L3), X/Square = shop,
+// Y/Triangle = camera, Select/Back = map, Start = pause. In menus: D-pad / left stick = move focus, A = select, B = back.
+const gp={x:0,y:0,sprint:false,id:null};
+{
+  const st=document.createElement('style');
+  st.textContent='.gpf{outline:3px solid #7fd0ff!important;outline-offset:3px;box-shadow:0 0 16px #4da6ffcc!important;border-radius:inherit}';
+  document.head.appendChild(st);
+  const DEAD=.18;
+  const dz=(x,y)=>{const m=Math.hypot(x,y);if(m<DEAD)return[0,0];const s=Math.min(1,(m-DEAD)/(1-DEAD))/m;return[x*s,y*s]};
+  let prev=[],navT=0,navHeld=false,focusEl=null,focusRoot=null;
+  const ROOTS=['settingsScreen','shopScreen','endScreen','pauseScreen','startScreen'];
+  const rootNow=()=>{for(const id of ROOTS){const el=$(id);if(el&&!el.hidden)return el}return null};
+  const items=root=>[...root.querySelectorAll('button,input[type=range]')].filter(b=>!b.disabled&&b.offsetParent!==null);
+  function setFocus(el){if(focusEl)focusEl.classList.remove('gpf');focusEl=el;if(el){el.classList.add('gpf');try{el.scrollIntoView({block:'nearest'})}catch(_){}}}
+  function clearFocus(){setFocus(null);focusRoot=null}
+  function pad(){
+    const l=navigator.getGamepads?navigator.getGamepads():[];
+    for(const p of l)if(p&&p.connected)return p;
+    return null;
+  }
+  addEventListener('gamepadconnected',e=>{gp.id=e.gamepad.id;if(started&&!gameOver)showToast('Controller connected')});
+  addEventListener('gamepaddisconnected',()=>{gp.id=null;gp.x=gp.y=0;gp.sprint=false;clearFocus();if(started&&!gameOver&&!paused)setPaused(true)});
+  const back=root=>{
+    if(!root)return;
+    if(root.id==='settingsScreen')closeSettings();
+    else if(root.id==='shopScreen')closeShop();
+    else if(root.id==='pauseScreen')setPaused(false);
+  };
+  window.pollGamepad=function(dt){
+    const p=pad();
+    if(!p){if(prev.length)prev=[];gp.x=gp.y=0;gp.sprint=false;if(focusEl)clearFocus();return}
+    const b=i=>{const x=p.buttons[i];return x?(x.pressed||x.value>.5):false};
+    const pr=i=>b(i)&&!prev[i];                       // pressed this frame
+    const ax=i=>p.axes[i]||0;
+    const [lx,ly]=dz(ax(0),ax(1)),[rx,ry]=dz(ax(2),ax(3));
+    const root=rootNow();
+    // ---- menus / overlays ----
+    if(root||mapOpen){
+      gp.x=gp.y=0;gp.sprint=false;
+      if(mapOpen){
+        if(pr(1)||pr(8)||pr(9))closeMap();
+      }else{
+        if(root!==focusRoot){focusRoot=root;const it=items(root);setFocus(it.find(x=>x.id==='startBtn'||x.id==='resumeBtn'||x.id==='againBtn')||it[0]||null)}
+        const it=items(root);
+        if(focusEl&&!it.includes(focusEl))setFocus(it[0]||null);
+        // directional nav with repeat
+        navT-=dt;
+        let dx=(b(15)?1:0)-(b(14)?1:0)+(Math.abs(lx)>.6?Math.sign(lx):0);
+        let dy=(b(13)?1:0)-(b(12)?1:0)+(Math.abs(ly)>.6?Math.sign(ly):0);
+        const ndir=dx||dy;
+        if(!ndir){navT=0;navHeld=false}
+        else if(navT<=0){
+          navT=navHeld?.14:.32;navHeld=true;
+          const i=it.indexOf(focusEl);
+          if(focusEl&&focusEl.type==='range'&&dx){
+            const step=+focusEl.step||1,v=+focusEl.value+dx*step*(+focusEl.max-+focusEl.min>100?5:2);
+            focusEl.value=Math.max(+focusEl.min,Math.min(+focusEl.max,v));focusEl.dispatchEvent(new Event('input',{bubbles:true}));
+          }else if(it.length){
+            const n=(i<0?0:i+(dy||dx>0?1:-1)+it.length)%it.length;setFocus(it[n]);
+          }
+        }
+        if(pr(0)&&focusEl)focusEl.click();
+        if(pr(1))back(root);
+        if(pr(9)){
+          if(root.id==='startScreen'){$('startBtn')?.click()}
+          else if(root.id==='endScreen'){$('againBtn')?.click()}
+          else back(root);
+        }
+        if(root.id==='shopScreen'&&pr(2))closeShop();
+      }
+      for(let i=0;i<p.buttons.length;i++)prev[i]=b(i);
+      return;
+    }
+    if(focusEl)clearFocus();
+    // ---- gameplay ----
+    if(!started||gameOver||paused){
+      gp.x=gp.y=0;gp.sprint=false;
+      for(let i=0;i<p.buttons.length;i++)prev[i]=b(i);
+      return;
+    }
+    gp.x=lx;gp.y=ly;   // same sign convention as the touch stick: down = +y = backward
+    gp.sprint=b(10)||b(1);
+    // look (curve gives fine control near centre)
+    const cv=v=>Math.sign(v)*Math.pow(Math.abs(v),1.6);
+    const k=aimBlend>.5?.55:1;
+    yaw-=cv(rx)*dt*3.1*k*settings.sens;
+    pitch=clamp(pitch+cv(ry)*dt*2.2*k*settings.sens,-.45,.62);
+    // fire / aim (edge-driven so they don't fight mouse/touch)
+    const fire=b(7)||b(5),wasFire=prev[7]||prev[5],aim=b(6)||b(4),wasAim=prev[6]||prev[4];
+    if(fire&&!wasFire){fireHeld=true;shoot()}else if(!fire&&wasFire)fireHeld=false;
+    if(aim&&!wasAim)aimHeld=true;else if(!aim&&wasAim)aimHeld=false;
+    if(pr(0))doJump();
+    if(pr(3))toggleCameraMode();
+    if(pr(2))openShop();
+    if(pr(8))openMap();
+    if(pr(9))setPaused(true);
+    for(let i=0;i<p.buttons.length;i++)prev[i]=b(i);
+  };
+}
+
 // ---- Update loops ----
 function updatePlayer(dt){
   forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));move.set(0,0,0);
   if(started&&!gameOver){
     if(keys.KeyW||keys.ArrowUp)move.add(forward);if(keys.KeyS||keys.ArrowDown)move.sub(forward);
     if(keys.KeyD||keys.ArrowRight)move.add(right);if(keys.KeyA||keys.ArrowLeft)move.sub(right);
-    move.addScaledVector(forward,-moveY);move.addScaledVector(right,moveX);
+    move.addScaledVector(forward,-(moveY+gp.y));move.addScaledVector(right,moveX+gp.x);
     if(move.lengthSq()>1)move.normalize();
   }
-  const sprint=(keys.ShiftLeft||keys.ShiftRight||sprintTouch)&&aimBlend<.3;
+  const sprint=(keys.ShiftLeft||keys.ShiftRight||sprintTouch||gp.sprint)&&aimBlend<.3;
   let speed=(sprint?11.2:7.2)*(aimBlend>.5?.6:1)*(1+.06*up.speed),mv=move;
   const onBridge=Math.abs(player.pos.z-BR.z)<BR.hw&&player.pos.x>BR.x0&&player.pos.x<BR.x1;
   const inWater=!onBridge&&player.pos.y<.5&&((player.pos.x-POND.x)/POND.rx)**2+((player.pos.z-POND.z)/POND.rz)**2<1;
@@ -2496,7 +2597,7 @@ function update(dt){
 }
 function animate(){
   requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),(window.__dbg&&window.__dbg.dtCap)||.05);time+=dt;for(const b of blinkers)b.update(time);
+  const dt=Math.min(clock.getDelta(),(window.__dbg&&window.__dbg.dtCap)||.05);time+=dt;for(const b of blinkers)b.update(time);pollGamepad(dt);
   if(!paused){update(dt);perfWatch(dt)}if(mapOpen&&(++bigMapT%4===0))drawBigMap();renderer.render(scene,camera);
 }
 updateHUD();drawMap();animate();
