@@ -441,6 +441,22 @@ html.tv .pkeys{grid-template-columns:repeat(4,1fr)}
 #tvGuide .pkeys{display:flex;flex-wrap:wrap;gap:.8vh 1.4vw;justify-content:center}
 #tvGuide .pk{display:flex;align-items:center;gap:.6vw;color:#d8e8ff;font-size:max(1.9vh,12px)}
 #tvGuide kbd{background:#16305e;border:1px solid #4da6ff88;border-radius:6px;padding:.3vh .7vw;font:700 max(1.8vh,11px) system-ui,sans-serif;color:#fff}
+/* ---- special missions ---- */
+#missionScreen{background:radial-gradient(120% 90% at 50% 38%,rgba(12,26,66,.5),rgba(3,6,20,.9));-webkit-backdrop-filter:blur(8px) saturate(1.15);backdrop-filter:blur(8px) saturate(1.15);animation:pzFade .22s ease-out;z-index:966}
+#missionScreen .intro{max-height:calc(var(--app-h,100vh) - 20px);overflow-y:auto}
+.msnBtn{left:calc(var(--u)*29.2 + var(--sl,0px));background:linear-gradient(180deg,#8ff0ff,#1aa3d9)!important;box-shadow:0 6px 22px rgba(26,163,217,.45),inset 0 1px 0 #fff9,inset 0 -3px 0 #0b6a8f!important;color:#022231!important}
+.touch .msnBtn{left:calc(var(--u)*25 + var(--sl,0px))}
+.msnRow small{display:block;margin-top:3px;line-height:1.3;color:#a9c4ee;font-size:11px;font-weight:600;letter-spacing:.2px;text-transform:none}
+.msnRow small.msnObj{color:#dfeaff}
+.msnRow small.msnRw{color:#ffe07a}
+.msnRow.done{opacity:.6}
+.msnRow .shIc svg{width:26px;height:26px}
+.msnProg{left:50%;bottom:calc(var(--u)*24);transform:translateX(-50%);width:calc(var(--u)*30);padding:calc(var(--u)*1.1) calc(var(--u)*2);text-align:center;z-index:9}
+.msnProg[hidden]{display:none!important}
+.msnProg b{display:block;font-size:max(calc(var(--u)*2.4),11px);letter-spacing:.2em;color:#ffb199;margin-bottom:calc(var(--u)*.8)}
+.msnBar{height:calc(var(--u)*1.4);min-height:6px;border-radius:99px;background:#ffffff22;overflow:hidden}
+.msnBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a4a,#4dff88);border-radius:99px}
+@media (max-height:480px){#missionScreen h1{display:none}.msnRow small{font-size:10px}#missionScreen .shRow{padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -468,6 +484,7 @@ html.tv .pkeys{grid-template-columns:repeat(4,1fr)}
 
   <div class="side" id="sideBox"><div class="scoreP panel"><small>SCORE</small><b id="scoreV">0</b></div><div class="comboP panel" id="comboP" hidden><div class="cmTop"><b id="comboV">x1</b><span id="comboN">1 KILL</span></div><div class="cmBar"><i id="comboFill"></i></div></div><div class="bfs" id="bfs"><div class="bf panel" data-k="shield" style="color:#4dd9ff" hidden><em class="dot"></em><span>SHIELD</span><b>0s</b><div class="bb"><i></i></div></div><div class="bf panel" data-k="rapid" style="color:#ffd43b" hidden><em class="dot"></em><span>RAPID FIRE</span><b>0s</b><div class="bb"><i></i></div></div><div class="bf panel" data-k="magnet" style="color:#c77dff" hidden><em class="dot"></em><span>MAGNET</span><b>0s</b><div class="bb"><i></i></div></div></div></div>
   <button class="shopBtn" id="shopBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#2a1a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>SHOP<kbd id="shopKey">B</kbd></button>
+  <button class="shopBtn msnBtn" id="msnBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#022231" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>MISSIONS<kbd id="msnKey">N</kbd></button>
   <div class="mission" id="mission"><div class="mtxt"><small id="pillSub">GET READY</small><h2 id="questTitle">Clear the bears</h2></div><div class="count" id="qCount">4</div></div>
   <div class="bossBar" id="bossBar" hidden><b>BEAR MARKET</b><div class="bossTrack"><i id="bossFill"></i></div></div>
   <div class="tip panel" id="tip">
@@ -496,6 +513,7 @@ html.tv .pkeys{grid-template-columns:repeat(4,1fr)}
 
   <div class="crosshair" id="crosshair"></div>
   <div class="toast panel" id="toast"></div>
+  <div class="msnProg panel" id="msnProg" hidden><b>DEFUSING</b><div class="msnBar"><i id="msnProgFill"></i></div></div>
   <div class="waveBanner" id="waveBanner"></div>
   <div class="cmdr" id="cmdr" aria-live="polite"><div class="ci">CMD</div><div><span class="cn">COMMANDER</span><span class="ct" id="cmdrTxt"></span></div></div>
 
@@ -525,11 +543,12 @@ html.tv .pkeys{grid-template-columns:repeat(4,1fr)}
 <div class="pBody">
 <div class="pHead"><div class="tag">GAME PAUSED</div><h1>LOFI: <span>FROST PROTOCOL</span></h1><div class="pBy">by supremeesol</div></div>
 <div class="pStats"><div><b id="pWave">1/5</b><span>WAVE</span></div><div><b id="pScore">0</b><span>SCORE</span></div><div><b id="pBears">0</b><span>BEARS LEFT</span></div><div><b id="pHp">100</b><span>HEALTH</span></div></div>
-<div class="pkeys" id="pauseKeys"><div class="pk"><kbd>SPACE</kbd><span>Jump</span></div><div class="pk"><kbd>SHIFT</kbd><span>Sprint</span></div><div class="pk"><kbd>CLICK</kbd><span>Fire</span></div><div class="pk"><kbd>TAB</kbd><span>Map</span></div><div class="pk"><kbd>M</kbd><span>Sound</span></div><div class="pk"><kbd>B</kbd><span>Shop</span></div></div>
+<div class="pkeys" id="pauseKeys"><div class="pk"><kbd>SPACE</kbd><span>Jump</span></div><div class="pk"><kbd>SHIFT</kbd><span>Sprint</span></div><div class="pk"><kbd>CLICK</kbd><span>Fire</span></div><div class="pk"><kbd>TAB</kbd><span>Map</span></div><div class="pk"><kbd>M</kbd><span>Sound</span></div><div class="pk"><kbd>B</kbd><span>Shop</span></div><div class="pk"><kbd>N</kbd><span>Missions</span></div></div>
 <p id="pauseHelp" hidden></p>
 <div class="pz-btns"><button class="start pz-main" id="resumeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z" fill="#fff"/></svg>RESUME</button><button class="start pz-sec" id="restartBtn2" type="button">RESTART</button><button class="start pz-sec" id="pauseSettingsBtn" type="button">SETTINGS</button><button class="start pz-sec" id="pauseFsBtn" type="button" hidden>FULL SCREEN</button></div>
 </div></div></div>
 <div class="bigmap" id="bigMap" hidden><div class="bmWrap panel"><canvas id="bigMapCanvas" width="900" height="900"></canvas><div class="bmHint"><span style="color:#ff5566">&#9679;</span> bears &nbsp; <span style="color:#35c6ff">&#9679;</span> SUI coins &nbsp; <span style="color:#fff">&#9650;</span> you &nbsp;&bull;&nbsp; tap anywhere to close</div></div></div>
+<div class="screen" id="missionScreen" hidden role="dialog" aria-label="Mission board"><div class="intro pz sh"><div class="tag">MISSION BOARD</div><h1>SPECIAL <span>OPS.</span></h1><div class="sh-list" id="msnList"></div><p class="setNote">Missions run between waves, and the wave timer is frozen while one is active.</p><div class="pz-btns"><button class="start pz-main" id="msnBack" type="button">BACK TO BATTLE</button></div></div></div>
 <div class="screen" id="shopScreen" hidden><div class="intro pz sh"><div class="tag">SUPPLY DEPOT</div><h1>GEAR <span>UP.</span></h1><div class="sh-cash">$<span id="shopCash">0</span></div><div class="sh-list" id="shopList"></div><div class="pz-btns"><button class="start pz-main" id="shopGo" type="button">BACK TO BATTLE</button></div></div></div>
 <div class="screen" id="endScreen" hidden><div class="intro pz endc"><div class="tag" id="endTag">MISSION COMPLETE</div><div class="endBy">by supremeesol</div><h1 id="endTitle">THE FARM<br><span>IS SAFE.</span></h1><div class="endScoreBox"><small>FINAL SCORE</small><b id="endScore">0</b><span class="endBadge" id="endBadge" hidden>NEW HIGH SCORE</span></div><div class="estats"><div class="es"><b id="esWave">0</b><span>WAVE</span></div><div class="es"><b id="esKills">0</b><span>BEARS</span></div><div class="es"><b id="esCombo">0</b><span>BEST COMBO</span></div><div class="es"><b id="esAcc">0%</b><span>ACCURACY</span></div><div class="es"><b id="esCoins">0</b><span>COINS</span></div><div class="es"><b id="esTime">0:00</b><span>TIME</span></div></div><p id="endText"></p><div class="pz-btns"><button class="start pz-main" id="againBtn" type="button">PLAY AGAIN</button></div></div></div>
 
@@ -1716,7 +1735,9 @@ const sfx=(()=>{
     land(){tone('sine',130,48,.16,.26);noise(.1,.1,'lowpass',650,150)},
     step(){noise(.07,.07,'bandpass',1700,700)},
     win(){[523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.35,.18,i*.14))},
-    lose(){[392,330,262,196].forEach((f,i)=>tone('sawtooth',f,f*.97,.4,.12,i*.2))}
+    lose(){[392,330,262,196].forEach((f,i)=>tone('sawtooth',f,f*.97,.4,.12,i*.2))},
+    beep(){tone('square',1300,1300,.05,.07)},
+    boom(){tone('sawtooth',90,28,.9,.4);noise(.8,.45,'lowpass',1800,80)}
   };
 })();
 
@@ -1796,7 +1817,7 @@ const fmt=n=>n.toLocaleString('en-US');
 
 // ---- shop ----
 function shopCanOpen(){return started&&!gameOver&&!paused&&!mapOpen&&waveState==='break'&&!finished}
-function shopBtnSync(){$('shopBtn').hidden=!shopCanOpen()}
+function shopBtnSync(){$('shopBtn').hidden=!shopCanOpen();msnBtnSync()}
 function renderShop(){
   $('shopCash').textContent=fmt(cash);
   let h='';
@@ -1920,7 +1941,7 @@ function updateSide(){
 function resetRun(){
   up={fire:0,energy:0,armor:0,speed:0};buffs.shield=buffs.rapid=buffs.magnet=0;combo=0;comboT=0;score=0;_sc=-1;
   stats={shots:0,hits:0,maxCombo:0,time:0};shopOpen=false;shopHint=false;$('shopScreen').hidden=true;
-  for(const p of pups)retirePup(p);shieldMesh.visible=false;updateSide();
+  for(const p of pups)retirePup(p);shieldMesh.visible=false;msnReset();updateSide();
 }
 
 // ---- Pause + full map ----
@@ -1931,7 +1952,7 @@ function pauseStats(){
   $('pWave').textContent=(wave||1)+'/'+FINAL_WAVE;$('pScore').textContent=fmt(score);$('pBears').textContent=waveState==='active'?n:'\u2013';$('pHp').textContent=Math.ceil(hp);
 }
 function setPaused(p){
-  if(!started||gameOver||mapOpen||shopOpen||p===paused)return;
+  if(!started||gameOver||mapOpen||shopOpen||msnOpen||p===paused)return;
   paused=p;if(p)pauseStats();$('pauseScreen').hidden=!p;
   if(p){fireHeld=false;aimHeld=false;for(const k in keys)keys[k]=false;moveX=moveY=0;document.exitPointerLock?.()}
   else lockPointer();
@@ -1950,6 +1971,7 @@ function drawBigMap(){
   g.lineWidth=.35;g.strokeStyle='#fff';
   g.fillStyle='#35c6ff';for(const c of coins){if(!c.active)continue;g.beginPath();g.arc(c.g.position.x,c.g.position.z,1.1*Z,0,Math.PI*2);g.fill();g.stroke()}
   g.fillStyle='#ff3344';for(const b of bears){if(!b.alive)continue;g.beginPath();g.arc(b.group.position.x,b.group.position.z,1.6*Z,0,Math.PI*2);g.fill();g.stroke()}
+  msnBigMarkers(g,Z);
   g.save();g.translate(player.pos.x,player.pos.z);g.rotate(-yaw);g.scale(Z,Z);g.fillStyle='#e8f6ff';g.strokeStyle='#1d7fd6';g.lineWidth=.6;g.beginPath();g.moveTo(0,-3.4);g.lineTo(-2.3,2.4);g.lineTo(0,1.2);g.lineTo(2.3,2.4);g.closePath();g.fill();g.stroke();g.restore();
 }
 function openMap(){
@@ -1980,7 +2002,7 @@ function updateHUD(){
   updatePill();$('cash').textContent=cash.toLocaleString('en-US');$('enFill').style.width=energy+'%';$('enText').textContent=Math.floor(energy);
 }
 function endGame(win){
-  gameOver=true;fireHeld=false;if(win)sfx.win();else{sfx.lose();cmd.stop()}slamRing.visible=false;bossBar.hidden=true;shopOpen=false;$('shopScreen').hidden=true;$('shopBtn').hidden=true;shieldMesh.visible=false;
+  msnAbort(true);gameOver=true;fireHeld=false;if(win)sfx.win();else{sfx.lose();cmd.stop()}slamRing.visible=false;bossBar.hidden=true;shopOpen=false;$('shopScreen').hidden=true;$('shopBtn').hidden=true;shieldMesh.visible=false;
   let vBonus=0;if(win){vBonus=5000+Math.round(hp)*25+Math.round(armor)*10;score+=vBonus}
   const newBest=wave>bestWave;if(newBest){bestWave=wave;try{localStorage.setItem(BEST_KEY,String(wave))}catch(_){}}
   const newScore=score>rec.score;
@@ -1992,7 +2014,7 @@ function endGame(win){
   $('endScore').textContent=fmt(score);$('endBadge').hidden=!(newScore&&score>0);
   $('esWave').textContent=wave;$('esKills').textContent=kills;$('esCombo').textContent=stats.maxCombo;
   $('esAcc').textContent=acc+'%';$('esCoins').textContent=coinsGot;$('esTime').textContent=Math.floor(tm/60)+':'+(ss<10?'0':'')+ss;
-  $('endText').textContent=(win?'Victory bonus +'+fmt(vBonus)+' \u2022 ':'')+'High score '+fmt(rec.score)+' \u2022 Best wave '+bestWave+' \u2022 Most bears '+rec.kills;
+  $('endText').textContent=(win?'Victory bonus +'+fmt(vBonus)+' \u2022 ':'')+'High score '+fmt(rec.score)+' \u2022 Best wave '+bestWave+' \u2022 Most bears '+rec.kills+(msnCount()?' \u2022 Missions '+msnCount()+'/3':'');
   document.exitPointerLock?.();
   const old=$('endScreen').querySelector('.confetti');if(old)old.remove();
   if(win){const c=document.createElement('div');c.className='confetti';const cols=['#ffe07a','#4fb4ff','#ffffff','#a58bff','#7fffd4'];
@@ -2013,7 +2035,7 @@ $('viewBtn').addEventListener('click',e=>{e.stopPropagation();toggleCameraMode()
 
 // Tutorial tip adapts to the device and fades away
 const tip=$('tip');let tipTimer=0;
-$('tipText').innerHTML=isTouch?'Collect <b>SUI coins</b> to charge your cannon<br> Tap the <b>minimap</b> for the full map':'<b>Click</b> fire plasma &bull; <b>Space</b> jump &bull; <b>Shift</b> sprint<br>Grab <b>SUI coins</b> &bull; <b>Tab</b> map &bull; <b>P</b> pause &bull; <b>B</b> shop';
+$('tipText').innerHTML=isTouch?'Collect <b>SUI coins</b> to charge your cannon<br> Tap the <b>minimap</b> for the full map':'<b>Click</b> fire plasma &bull; <b>Space</b> jump &bull; <b>Shift</b> sprint<br>Grab <b>SUI coins</b> &bull; <b>Tab</b> map &bull; <b>P</b> pause &bull; <b>B</b> shop &bull; <b>N</b> missions';
 function hideTipLater(ms){clearTimeout(tipTimer);tip.classList.remove('off');tipTimer=setTimeout(()=>tip.classList.add('off'),ms)}
 
 // ---- Fullscreen (HUD button + touch onboarding card) ----
@@ -2117,10 +2139,12 @@ const waveBanner=$('waveBanner'),bossBar=$('bossBar'),bossFill=$('bossFill'),pil
 const BEST_KEY='lofi_frost_best_wave',SLAM_R=9;
 try{bestWave=+localStorage.getItem(BEST_KEY)||0}catch(_){}
 const FINAL_WAVE=5;let finished=false;
+let msn=null,msnOpen=false,msnHinted=false;const msnDone={vault:false,cave:false,bombs:false};
 const isBossWave=n=>n%3===0||n===FINAL_WAVE;
 let lastRemain=-1,lastCount=-1;
 function showBanner(big,small,boss){waveBanner.innerHTML='<b>'+big+'</b><span>'+small+'</span>';waveBanner.classList.toggle('boss',!!boss);waveBanner.classList.remove('show');void waveBanner.offsetWidth;waveBanner.classList.add('show')}
 function updatePill(){
+  if(msn&&!finished){msnPill();return}
   if(finished){pillSub.textContent='ALL '+FINAL_WAVE+' WAVES CLEARED';pillTitle.textContent='VICTORY';pillCount.textContent='\u2605';pillCount.classList.remove('timer')}
   else if(waveState==='break'){pillSub.textContent=wave?'WAVE '+wave+'/'+FINAL_WAVE+' CLEARED':'GET READY';pillTitle.textContent='NEXT WAVE';pillCount.textContent=Math.max(0,Math.ceil(breakT));pillCount.classList.add('timer')}
   else{let n=0;for(const b of bears)if(b.alive)n++;const bw=isBossWave(wave);pillSub.textContent='WAVE '+wave+'/'+FINAL_WAVE+(wave>=FINAL_WAVE?' · FINAL BOSS':bw?' · BOSS':'');pillTitle.textContent=bw?'BEAR MARKET':'CLEAR THE BEARS';pillCount.textContent=n;pillCount.classList.remove('timer')}
@@ -2249,8 +2273,8 @@ function updateWaves(dt){
   if((cmdW+=dt)>1){cmdW=0;cmdWatch()}
   if(wave===0&&waveState==='break'&&breakT<8&&started)cmd.say('Commander here. Bears are overrunning Sui City. Grab coins, stay moving.',{pri:2,key:'intro',gap:60000,delay:300,clip:'intro'});
   if(waveState==='break'){
-    breakT-=dt;const s=Math.max(0,Math.ceil(breakT));if(s!==lastCount){lastCount=s;updateHUD()}
-    if(breakT<=0&&!finished)startWave(wave+1);
+    if(!msn){breakT-=dt;const s=Math.max(0,Math.ceil(breakT));if(s!==lastCount){lastCount=s;updateHUD()}
+    if(breakT<=0&&!finished)startWave(wave+1)}
   }else{
     let n=0;for(const b of bears)if(b.alive)n++;
     if(n!==lastRemain){lastRemain=n;updateHUD()}
@@ -2338,6 +2362,7 @@ function drawMap(){
   for(const b of bears){if(!b.alive)continue;let [mx,my]=w2m(b.group.position.x,b.group.position.z);const dx=mx-MC,dy=my-MC,d=Math.hypot(dx,dy),lim=MC-11;if(d>lim){mx=MC+dx/d*lim;my=MC+dy/d*lim}
     mg.fillStyle='#ff3344';mg.shadowColor='#ff0022';mg.shadowBlur=8;mg.beginPath();mg.arc(mx,my,6,0,Math.PI*2);mg.fill();mg.shadowBlur=0}
   for(const c of coins){if(!c.active)continue;let [mx,my]=w2m(c.g.position.x,c.g.position.z);const dx=mx-MC,dy=my-MC,d=Math.hypot(dx,dy);if(d>MC-14)continue;mg.fillStyle='#35c6ff';mg.strokeStyle='#fff';mg.lineWidth=2;mg.beginPath();mg.arc(mx,my,4.5,0,Math.PI*2);mg.fill();mg.stroke()}
+  msnMiniMarkers(w2m);
   // view cone + player arrow
   mg.save();mg.translate(MC,MC);mg.fillStyle='rgba(255,255,255,.18)';mg.beginPath();mg.moveTo(0,0);mg.lineTo(-48,-92);mg.lineTo(48,-92);mg.closePath();mg.fill();
   mg.fillStyle='#e8f6ff';mg.strokeStyle='#1d7fd6';mg.lineWidth=3;mg.beginPath();mg.moveTo(0,-16);mg.lineTo(-11,12);mg.lineTo(0,6);mg.lineTo(11,12);mg.closePath();mg.fill();mg.stroke();mg.restore();
@@ -2348,7 +2373,7 @@ function drawMap(){
 
 // ================= SHARED MENU FOCUS (gamepad + TV remote) =================
 const ui=(()=>{
-  const ROOTS=['settingsScreen','shopScreen','endScreen','pauseScreen','startScreen'];
+  const ROOTS=['settingsScreen','shopScreen','missionScreen','endScreen','pauseScreen','startScreen'];
   let focusEl=null,focusRoot=null,moved=false;
   const st=document.createElement('style');
   st.textContent='.gpf{outline:3px solid #7fd0ff!important;outline-offset:3px;box-shadow:0 0 16px #4da6ffcc!important}';
@@ -2380,6 +2405,7 @@ const ui=(()=>{
     const root=rootNow();if(!root)return;
     if(root.id==='settingsScreen')closeSettings();
     else if(root.id==='shopScreen')closeShop();
+    else if(root.id==='missionScreen')msnClose();
     else if(root.id==='pauseScreen')setPaused(false);
   }
   function clear(){setFocus(null);focusRoot=null;moved=false}
@@ -2440,6 +2466,7 @@ const gp={x:0,y:0,sprint:false,id:null};
     if(pr(0))doJump();
     if(pr(3))toggleCameraMode();
     if(pr(2))openShop();
+    if(pr(12))msnToggle();
     if(pr(8))openMap();
     if(pr(9))setPaused(true);
     keep();
@@ -2576,6 +2603,412 @@ const tv={u:false,d:false,l:false,r:false,tU:0,tD:0,tL:0,tR:0,tOk:0,ok:false,fwd
     }
   };
 }
+
+// ================= SPECIAL MISSIONS: Frozen Vault, Secret Cave, Defuse Bear Bombs =================
+// Started from the Mission Board (N key / MISSIONS button) during a break between waves.
+// The wave countdown is frozen while a mission is active, so missions never overlap the bear waves.
+const MSN_LIST=[
+ {id:'vault',title:'Frozen Vault',
+  desc:'Find 3 hidden access keys around the snowy map, unlock the frozen vault and collect the SUI treasure inside.',
+  obj:'Collect 3 keys and open the vault.',
+  reward:'$4,000 \u2022 2,500 score \u2022 full cannon energy \u2022 SUI coin jackpot',
+  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="#7fe8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="3.6"/><path d="M11.1 12H21M17 12v3.6M20 12v2.6"/></svg>'},
+ {id:'cave',title:'Secret Cave',
+  desc:'Discover a hidden cave in the mountains, fight the bears guarding it and retrieve the ancient treasure.',
+  obj:'Find the cave and retrieve the treasure.',
+  reward:'$2,000 \u2022 3,000 score \u2022 free gear upgrade',
+  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="#c9d8e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 9.5 6l4 7 3-4L22 20z"/><path d="M10 20v-4.2a2 2 0 0 1 4 0V20" stroke="#ffd24a"/></svg>'},
+ {id:'bombs',title:'Defuse Bear Bombs',
+  desc:'Bears have planted explosive bombs around SUI City. Locate them before their timers run out and defuse them.',
+  obj:'Find and defuse 5 bombs before time expires.',
+  reward:'$3,000 \u2022 2,000 score \u2022 full repair \u2022 hero power-ups',
+  ic:'<svg viewBox="0 0 24 24" fill="none" stroke="#ff8a6a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="14" r="6.5"/><path d="M15.5 9.5 18 7M18 7l1.4-2.4M18 7l2.4 1.4"/></svg>'}
+];
+let msnBuilt=false,msnKeys=[],msnBombs=[],msnVault=null,msnCave=null,msnColl=[],msnHideT=0;
+const msnClock=s=>{const t=Math.max(0,Math.ceil(s));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const msnCount=()=>(msnDone.vault?1:0)+(msnDone.cave?1:0)+(msnDone.bombs?1:0);
+
+// ---- placement helpers ----
+function msnFindSpot(minR,maxR,avoid,gap,tries=250){
+  for(let i=0;i<tries;i++){
+    const a=Math.random()*Math.PI*2,r=minR+Math.random()*(maxR-minR),x=Math.cos(a)*r,z=Math.sin(a)*r;
+    if(!spawnOK(x,z))continue;
+    if(Math.hypot(x-player.pos.x,z-player.pos.z)<18)continue;
+    let ok=true;for(const q of avoid)if(Math.hypot(x-q.x,z-q.z)<gap){ok=false;break}
+    if(ok)return{x,z};
+  }
+  const s=coinSpot();return{x:s.x,z:s.z};
+}
+function msnClearColl(){for(const c of msnColl){const i=circles.indexOf(c);if(i>=0)circles.splice(i,1)}msnColl.length=0}
+
+// ---- meshes (built lazily the first time a mission starts) ----
+function msnMakeKey(){
+  const g=new THREE.Group(),spin=new THREE.Group();
+  const m=new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0xffa800,emissiveIntensity:.9,roughness:.3,metalness:.6});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.1,8,18),m);ring.position.y=.62;
+  const shaft=new THREE.Mesh(new THREE.BoxGeometry(.13,.9,.13),m);shaft.position.y=-.02;
+  const t1=new THREE.Mesh(new THREE.BoxGeometry(.32,.11,.11),m);t1.position.set(.18,-.36,0);
+  const t2=new THREE.Mesh(new THREE.BoxGeometry(.22,.11,.11),m);t2.position.set(.13,-.14,0);
+  spin.add(ring,shaft,t1,t2);spin.scale.setScalar(1.7);g.add(spin);
+  const glow=new THREE.Mesh(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false}));
+  glow.rotation.x=-Math.PI/2;glow.position.y=-1.44;g.add(glow);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,9,8,1,true),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false}));
+  beam.position.y=3;g.add(beam);
+  g.visible=false;scene.add(g);
+  return{g,spin,got:false,seen:false,ph:Math.random()*6,x:0,z:0};
+}
+function msnMakeBomb(){
+  const g=new THREE.Group();
+  const bodyM=new THREE.MeshStandardMaterial({color:0x1b1e26,roughness:.45,metalness:.5});
+  const body=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),bodyM);body.position.y=.78;body.castShadow=true;g.add(body);
+  cyl(.5,.6,.25,12,mat(0x3a4048,.6,.4),0,.12,0,g);
+  const lampM=new THREE.MeshStandardMaterial({color:0xff2a2a,emissive:0xff1010,emissiveIntensity:1.2});
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),lampM);lamp.position.y=1.45;g.add(lamp);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.63,.07,8,20),mat(0xff7a1a,.5,.2));band.rotation.x=Math.PI/2;band.position.y=.78;g.add(band);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(2.6,3.2,40),new THREE.MeshBasicMaterial({color:0xff4a3a,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=.07;g.add(ring);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,8,8,1,true),new THREE.MeshBasicMaterial({color:0xff5a3a,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false}));
+  beam.position.y=4.2;g.add(beam);
+  g.visible=false;scene.add(g);
+  return{g,lampM,ring,beam,done:false,prog:0,seen:false,x:0,z:0,ph:Math.random()*6};
+}
+function msnMakeVault(){
+  const g=new THREE.Group();
+  const iceM=new THREE.MeshStandardMaterial({color:0x9fdcff,roughness:.14,metalness:.1,emissive:0x1d5a86,emissiveIntensity:.45});
+  const steel=mat(0x39485a,.45,.6),gold=new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0xffa800,emissiveIntensity:.9,roughness:.3,metalness:.6});
+  box(7,.2,6,steel,0,.1,0,g);
+  box(7,5,.5,iceM,0,2.5,-2.75,g);box(.5,5,6,iceM,-3.25,2.5,0,g);box(.5,5,6,iceM,3.25,2.5,0,g);
+  box(7.4,.5,6.4,steel,0,5.25,0,g);box(7.6,.35,6.6,white,0,5.65,0,g);
+  box(1.5,5,.6,iceM,-2.75,2.5,2.7,g);box(1.5,5,.6,iceM,2.75,2.5,2.7,g);box(4,1.2,.6,iceM,0,4.4,2.7,g);
+  // hinged door (pivot on the left edge of the opening)
+  const pivot=new THREE.Group();pivot.position.set(-2,0,2.95);g.add(pivot);
+  box(4,3.8,.3,steel,2,1.9,0,pivot);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.5,.09,8,20),gold);wheel.position.set(2,1.9,.22);pivot.add(wheel);
+  const sockets=[];
+  for(let i=0;i<3;i++){
+    const sm=new THREE.MeshStandardMaterial({color:0x3a0c10,emissive:0x550000,emissiveIntensity:.8,roughness:.4});
+    const s=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),sm);s.position.set(1+i,3.2,.22);pivot.add(s);sockets.push(sm);
+  }
+  // SUI treasure inside
+  const loot=new THREE.Group();g.add(loot);
+  box(1.8,.9,1.1,mat(0x6b3f1f,.7),0,.65,-1.2,loot);box(1.9,.3,1.2,gold,0,1.25,-1.2,loot);
+  for(let i=0;i<16;i++){const c=cyl(.32,.32,.1,14,gold,(Math.random()-.5)*4.6,.2+.1*(i%3),Math.random()*2.4-1.2+.4,loot);c.rotation.z=(Math.random()-.5)*.3}
+  const lg=new THREE.Mesh(new THREE.CircleGeometry(2.8,24),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));
+  lg.rotation.x=-Math.PI/2;lg.position.y=.15;loot.add(lg);loot.visible=false;
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,22,10,1,true),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false}));
+  beam.position.y=16;g.add(beam);
+  g.visible=false;scene.add(g);
+  return{g,pivot,sockets,loot,door:[]};
+}
+function msnBuild(){
+  if(msnBuilt)return;msnBuilt=true;
+  for(let i=0;i<3;i++)msnKeys.push(msnMakeKey());
+  for(let i=0;i<5;i++)msnBombs.push(msnMakeBomb());
+  msnVault=msnMakeVault();
+}
+function msnPlaceVault(x,z){
+  const V=msnVault,g=V.g;g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);g.visible=true;
+  V.pivot.rotation.y=0;V.loot.visible=false;
+  for(const s of V.sockets){s.color.setHex(0x3a0c10);s.emissive.setHex(0x550000)}
+  msnClearColl();
+  const add=(lx,lz,r)=>{const p=tf(g,lx,lz),c={x:p[0],z:p[1],r,h:6};circles.push(c);msnColl.push(c);return c};
+  for(let lx=-3.2;lx<=3.3;lx+=1.75)add(lx,-2.75,1.3);
+  for(let lz=-1.7;lz<=2;lz+=1.7){add(-3.25,lz,1.3);add(3.25,lz,1.3)}
+  add(-2.75,2.7,1.3);add(2.75,2.7,1.3);
+  V.door=[add(-.9,2.9,1.3),add(.9,2.9,1.3)];
+}
+function msnDropDoor(){const V=msnVault;for(const c of V.door){const i=circles.indexOf(c);if(i>=0)circles.splice(i,1);const j=msnColl.indexOf(c);if(j>=0)msnColl.splice(j,1)}V.door=[]}
+
+// The cave is a permanent landmark once built: a rocky mountain on the outskirts with an arched mouth facing the city.
+function msnEnsureCave(){
+  if(msnCave)return msnCave;
+  const probe=[[0,0]];
+  for(let k=0;k<12;k++){const q=k/12*6.2832;probe.push([Math.cos(q)*10.5,Math.sin(q)*10.5])}
+  for(let k=0;k<8;k++){const q=k/8*6.2832;probe.push([Math.cos(q)*5,Math.sin(q)*5])}
+  let best=null,bestN=-1;
+  for(let i=0;i<800;i++){
+    const a=Math.random()*Math.PI*2,r=112+Math.random()*36,x=Math.cos(a)*r,z=Math.sin(a)*r,fx=-x/r,fz=-z/r;
+    const all=probe.concat([[fx*14,fz*14],[fx*19,fz*19],[fx*25,fz*25]]);let n=0;
+    for(const p of all)if(spawnOK(x+p[0],z+p[1]))n++;
+    if(BEAR_HOMES.some(h=>Math.hypot(h[0]-x,h[1]-z)<18))n-=3;
+    if(n>bestN){bestN=n;best={x,z,fx,fz}}
+    if(n===all.length)break;
+  }
+  const C=best,thF=Math.atan2(C.fx,C.fz),g=new THREE.Group();g.position.set(C.x,0,C.z);scene.add(g);
+  const rockM=new THREE.MeshStandardMaterial({color:0x72869a,roughness:1,flatShading:true,side:THREE.DoubleSide});
+  // lower wall with a 45 degree doorway, then a closed roof cone so the doorway reads as a cave mouth
+  const wall=new THREE.Mesh(new THREE.CylinderGeometry(6.9,7.9,5,16,1,true,thF+Math.PI/8,Math.PI*2-Math.PI/4),rockM);
+  wall.position.y=2.5;wall.castShadow=wall.receiveShadow=true;g.add(wall);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(7.6,11,10),rockM);roof.position.y=10.5;roof.castShadow=roof.receiveShadow=true;g.add(roof);
+  cone(3.3,4.6,10,white,0,13.7,0,g);
+  // flanking peaks behind the cave
+  const b={x:-C.fx,z:-C.fz},pp={x:-C.fz,z:C.fx};
+  for(const [px,pz,r,h] of [[b.x*11+pp.x*5.5,b.z*11+pp.z*5.5,5.6,13],[b.x*11-pp.x*5.5,b.z*11-pp.z*5.5,5,11.5],[b.x*15,b.z*15,6.4,17]]){
+    const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,9),rockM);m.position.set(px,h/2,pz);m.castShadow=m.receiveShadow=true;g.add(m);
+    cone(r*.46,h*.4,9,white,px,h*.8,pz,g);circles.push({x:C.x+px,z:C.z+pz,r:r*.85,h});
+  }
+  // wall colliders (leave the doorway open)
+  {const R=8.2,d0=thF+Math.PI/8+.25,sw=Math.PI*2-Math.PI/4-.5,N=13;for(let j=0;j<=N;j++){const th=d0+sw*j/N;circles.push({x:C.x+Math.sin(th)*R,z:C.z+Math.cos(th)*R,r:2,h:6})}}
+  // glowing ice crystals along the back wall
+  const crysM=new THREE.MeshStandardMaterial({color:0x7fe8ff,emissive:0x2ab8ff,emissiveIntensity:1.1,roughness:.2,flatShading:true});
+  for(let i=0;i<7;i++){const th=thF+Math.PI+(i-3)*.45,rr=5.4+Math.random()*.6,h=1+Math.random()*1.3;const m=new THREE.Mesh(new THREE.ConeGeometry(.35,h,5),crysM);m.position.set(Math.sin(th)*rr,h/2,Math.cos(th)*rr);m.rotation.z=(Math.random()-.5)*.4;g.add(m)}
+  // treasure chest at the back (locked until the guards are down)
+  const chestG=new THREE.Group();chestG.position.set(-C.fx*3.2,0,-C.fz*3.2);chestG.rotation.y=thF;g.add(chestG);
+  const cm=new THREE.MeshStandardMaterial({color:0x7a4a22,roughness:.7,emissive:0x330000,emissiveIntensity:.6});
+  const gm=new THREE.MeshStandardMaterial({color:0xffd24a,emissive:0x440000,emissiveIntensity:.6,roughness:.3,metalness:.6});
+  box(1.7,.8,1.1,cm,0,.4,0,chestG);box(1.8,.35,1.2,gm,0,.97,0,chestG);box(.28,.34,.12,gm,0,.7,.6,chestG);
+  const glow=new THREE.Mesh(new THREE.CircleGeometry(2.3,24),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false}));
+  glow.rotation.x=-Math.PI/2;glow.position.set(0,.1,0);chestG.add(glow);
+  chestG.visible=false;glow.visible=false;
+  const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,80,10,1,true),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+  beacon.position.y=56;beacon.visible=false;g.add(beacon);
+  msnCave={x:C.x,z:C.z,fx:C.fx,fz:C.fz,g,chestG,cm,gm,glow,beacon,mx:C.x+C.fx*9.5,mz:C.z+C.fz*9.5,cx:C.x-C.fx*3.2,cz:C.z-C.fz*3.2};
+  return msnCave;
+}
+function msnCaveLock(locked){
+  const C=msnCave;C.glow.visible=!locked;
+  if(locked){C.cm.emissive.setHex(0x330000);C.gm.emissive.setHex(0x440000)}
+  else{C.cm.emissive.setHex(0x331a00);C.gm.emissive.setHex(0xffa800);C.gm.emissiveIntensity=1.2}
+}
+
+// ---- starting / ending ----
+function msnDirs(list){const d=[];for(const p of list){const c=compassOf(p);if(!d.includes(c))d.push(c)}return d.length>1?d.slice(0,-1).join(', ')+' and '+d[d.length-1]:d[0]}
+function msnStart(id){
+  if(msn||!started||gameOver||waveState!=='break'||finished)return;
+  msnBuild();msnHideObjects(false);msnHideT=0;
+  const T={id,t:0,lastSec:-1,warn:0};msn=T;
+  if(id==='vault')msnInitVault(T);else if(id==='cave')msnInitCave(T);else msnInitBombs(T);
+  sfx.wave(false);updateHUD();
+}
+function msnInitVault(T){
+  const avoid=[],vs=msnFindSpot(30,70,avoid,0);avoid.push(vs);T.vx=vs.x;T.vz=vs.z;msnPlaceVault(vs.x,vs.z);
+  T.keys=[];T.got=0;T.stage='keys';T.doorT=0;T.revealed=false;
+  for(let i=0;i<3;i++){const s=msnFindSpot(35,140,avoid,42);avoid.push(s);const k=msnKeys[i];k.x=s.x;k.z=s.z;k.got=false;k.seen=false;k.g.position.set(s.x,1.5,s.z);k.g.visible=true;T.keys.push(k)}
+  showBanner('FROZEN VAULT','Find 3 hidden access keys',false);
+  cmd.say('Key signals detected '+msnDirs(T.keys)+'. The vault is '+compassOf(vs)+' of you.',{pri:2,key:'msn0',gap:0});
+}
+function msnInitCave(T){
+  const C=msnEnsureCave();T.cave=C;C.beacon.visible=true;C.chestG.visible=true;msnCaveLock(true);
+  const pool=bears.filter(b=>!b.boss&&!b.alive&&b.dying<=0).slice(0,4),n=Math.max(2,wave)+1;
+  const f={x:C.fx,z:C.fz},p={x:-C.fz,z:C.fx},offs=[[3,3],[3,-3],[7,1.6],[7,-1.6]];
+  T.guards=[];T.stage='find';T.lastAlive=-1;
+  pool.forEach((b,i)=>{const o=offs[i],pos=new THREE.Vector3(C.mx+f.x*o[0]+p.x*o[1],.4,C.mz+f.z*o[0]+p.z*o[1]);activateBear(b,n,pos);b.aggro=false;T.guards.push(b)});
+  showBanner('SECRET CAVE','Find the cave in the mountains',false);
+  cmd.say('Cave signal '+compassOf(C)+', deep in the mountains. Bears are guarding it.',{pri:2,key:'msn0',gap:0});
+}
+function msnInitBombs(T){
+  const avoid=[];T.bombs=[];T.left=100;T.beepT=0;
+  for(let i=0;i<5;i++){
+    const s=msnFindSpot(16,88,avoid,22);avoid.push(s);const b=msnBombs[i];
+    b.x=s.x;b.z=s.z;b.done=false;b.prog=0;b.seen=false;b.g.position.set(s.x,0,s.z);b.g.visible=true;T.bombs.push(b);
+  }
+  showBanner('DEFUSE THE BOMBS','5 bombs \u00b7 '+msnClock(T.left)+' on the clock',true);
+  cmd.say('Five bombs planted around the city, '+msnDirs(T.bombs)+'. Stand on one to defuse it. Move!',{pri:2,key:'msn0',gap:0,warn:true});
+}
+function msnHideObjects(keepVault){
+  if(!msnBuilt)return;
+  for(const k of msnKeys)k.g.visible=false;
+  for(const b of msnBombs)b.g.visible=false;
+  if(!keepVault){msnVault.g.visible=false;msnClearColl()}
+  if(msnCave){msnCave.beacon.visible=false;msnCave.chestG.visible=false;msnCave.glow.visible=false}
+}
+function msnAbort(silent){
+  if(!msn)return;const T=msn;msn=null;
+  if(T.guards)for(const b of T.guards)if(b.alive||b.dying>0)parkBear(b);
+  msnHideObjects(false);$('msnProg').hidden=true;
+  if(!silent){showToast('Mission aborted');breakT=Math.max(breakT,6);lastCount=-1}
+  updateHUD();
+}
+function msnReset(){
+  msn=null;msnOpen=false;msnHinted=false;msnDone.vault=msnDone.cave=msnDone.bombs=false;msnHideT=0;
+  msnHideObjects(false);$('missionScreen').hidden=true;$('msnProg').hidden=true;
+}
+function msnCoinBurst(x,z,n){
+  const pool=coins.slice().sort((a,b)=>(a.active?1:0)-(b.active?1:0));
+  for(let i=0;i<n&&i<pool.length;i++){
+    const c=pool[i];let px=x,pz=z;
+    for(let t=0;t<12;t++){const a=Math.random()*Math.PI*2,r=5+Math.random()*6;px=x+Math.cos(a)*r;pz=z+Math.sin(a)*r;if(spawnOK(px,pz))break}
+    c.g.position.set(px,1.25,pz);c.glow.position.set(px,.05,pz);c.g.visible=c.glow.visible=true;c.active=true;c.respawn=0;
+    spawnPuffs(new THREE.Vector3(px,1.2,pz),0xffd24a,6,2.4);
+  }
+}
+function msnReward(id,T){
+  if(id==='vault'){cash+=4000;score+=2500;energy=100;msnCoinBurst(T.vx,T.vz,12);return'+$4,000 \u00b7 SUI coin jackpot \u00b7 cannon charged'}
+  if(id==='cave'){
+    cash+=2000;score+=3000;
+    const u=UPG.slice().sort((a,b)=>up[a.k]-up[b.k]).find(x=>up[x.k]<MAXL);
+    if(u){up[u.k]++;return'+$2,000 \u00b7 free upgrade: '+u.name+' LV'+up[u.k]}
+    cash+=1500;return'+$3,500 \u00b7 all gear maxed bonus';
+  }
+  hp=100;armor=100;cash+=3000;score+=2000+Math.round(Math.max(0,T.left))*25;
+  buffs.shield=Math.max(buffs.shield,PUP.shield.dur);buffs.rapid=Math.max(buffs.rapid,PUP.rapid.dur);buffs.magnet=Math.max(buffs.magnet,PUP.magnet.dur);
+  return'+$3,000 \u00b7 full repair \u00b7 hero power-ups';
+}
+function msnComplete(T){
+  const id=T.id;msnDone[id]=true;const txt=msnReward(id,T);
+  msn=null;msnHideObjects(id==='vault');if(id==='vault')msnHideT=8;
+  $('msnProg').hidden=true;
+  const d=MSN_LIST.find(m=>m.id===id);
+  showBanner('MISSION COMPLETE',d.title+' \u00b7 '+txt,false);sfx.win();
+  cmd.say(id==='vault'?'Vault cracked. Grab that SUI, then back to the line.':id==='cave'?'Ancient cache secured. Nice hunting.':'All bombs neutralised. The city owes you one.',{pri:2,delay:600,key:'msn9',gap:0});
+  breakT=Math.max(breakT,7);lastCount=-1;updateHUD();
+}
+function msnBombFail(T){
+  for(const b of T.bombs)if(!b.done)spawnPuffs(new THREE.Vector3(b.x,.9,b.z),0xffa040,26,6.5);
+  sfx.boom();shake=Math.max(shake,.8);
+  const dmg=35,absorb=Math.min(armor,dmg*(.7+.05*up.armor));armor-=absorb;hp=Math.max(1,hp-(dmg-absorb));
+  $('damage').classList.add('on');damageTimer=.4;
+  msn=null;msnHideObjects(false);$('msnProg').hidden=true;
+  showBanner('BOMBS DETONATED','Mission failed \u00b7 you can try again',true);
+  cmd.say('The bombs went off. Regroup and try again.',{pri:2,warn:true,key:'msn9',gap:0});
+  breakT=Math.max(breakT,6);lastCount=-1;updateHUD();
+}
+
+// ---- per-frame mission logic ----
+function msnUpdate(dt){
+  if(msnHideT>0){msnHideT-=dt;if(msnHideT<=0)msnHideObjects(false)}
+  if(!msn){
+    if(!msnHinted&&waveState==='break'&&!finished&&!shopOpen&&breakT>.5&&breakT<(wave?2.8:6.5)){msnHinted=true;showToast(isTouch?'New: tap MISSIONS for special missions':'New: press N for special missions')}
+    return;
+  }
+  const T=msn;T.t+=dt;T.warn=Math.max(0,T.warn-dt);
+  if(T.id==='vault')msnTickVault(dt);else if(T.id==='cave')msnTickCave(dt);else msnTickBombs(dt);
+  if(msn===T){const sec=T.id==='bombs'?Math.ceil(T.left):0;if(sec!==T.lastSec){T.lastSec=sec;updatePill()}}
+}
+function msnTakeKey(T,k){
+  k.got=true;k.g.visible=false;T.got++;sfx.coin();spawnPuffs(new THREE.Vector3(k.x,1.5,k.z),0xffd24a,14,3);
+  const s=msnVault.sockets[T.got-1];s.color.setHex(0x1aa3d9);s.emissive.setHex(0x7fe8ff);
+  showToast('ACCESS KEY '+T.got+'/3');
+  if(T.got===3){T.stage='vault';cmd.say('All three keys secured. Get to the vault, '+compassOf({x:T.vx,z:T.vz})+' of you.',{pri:2,key:'msn1',gap:0})}
+  updatePill();
+}
+function msnTickVault(dt){
+  const T=msn,V=msnVault,px=player.pos.x,pz=player.pos.z;
+  for(const k of T.keys){
+    if(k.got)continue;
+    k.ph+=dt;k.g.position.y=1.5+Math.sin(k.ph*2.4)*.18;k.spin.rotation.y=k.ph*2.2;
+    const d=Math.hypot(k.x-px,k.z-pz);if(d<58)k.seen=true;
+    if(d<2.1&&player.pos.y<2.6)msnTakeKey(T,k);
+  }
+  const dv=Math.hypot(T.vx-px,T.vz-pz);
+  if(T.stage==='keys'){if(dv<6.5&&T.warn<=0){showToast('Vault locked  \u2022  keys '+T.got+'/3');sfx.dry();T.warn=3}}
+  else if(T.stage==='vault'){if(dv<6.5){T.stage='opening';T.doorT=0;msnDropDoor();sfx.win();showToast('Vault unlocking...');updatePill()}}
+  if(T.stage==='opening'){
+    T.doorT+=dt;const k=Math.min(1,T.doorT/1.4);V.pivot.rotation.y=-(1-(1-k)**3)*1.9;
+    if(T.doorT>.5&&!T.revealed){T.revealed=true;V.loot.visible=true;spawnPuffs(new THREE.Vector3(T.vx,2,T.vz),0xffd24a,26,4.5);sfx.coin()}
+    if(T.doorT>=1.6)msnComplete(T);
+  }
+}
+function msnTickCave(dt){
+  const T=msn,C=T.cave,px=player.pos.x,pz=player.pos.z;
+  let alive=0;for(const b of T.guards)if(b.alive)alive++;
+  const dm=Math.hypot(C.mx-px,C.mz-pz);
+  if(T.stage==='find'&&dm<36&&alive>0){T.stage='clear';showToast('CAVE FOUND  \u2022  bears are guarding it!');sfx.growl();cmd.say('That is the cave. Guards on the ground, weapons hot.',{pri:2,key:'msn1',gap:0});updatePill()}
+  if(alive!==T.lastAlive){T.lastAlive=alive;updatePill()}
+  if(alive===0&&T.stage!=='loot'){T.stage='loot';msnCaveLock(false);showToast('Guards down  \u2022  grab the treasure!');cmd.say('Cave is clear. Get the treasure out of there.',{pri:2,key:'msn2',gap:0});updatePill()}
+  const dc=Math.hypot(C.cx-px,C.cz-pz);
+  if(T.stage==='loot'){C.glow.material.opacity=.35+Math.sin(T.t*5)*.15;if(dc<2.6&&player.pos.y<2.5)msnComplete(T)}
+  else if(dc<3.2&&T.warn<=0){showToast('Defeat the guards first!');sfx.dry();T.warn=3}
+}
+function msnTickBombs(dt){
+  const T=msn,px=player.pos.x,pz=player.pos.z;T.left-=dt;
+  const urgent=T.left<20;let near=1e9;
+  for(const b of T.bombs){
+    if(b.done)continue;
+    const d=Math.hypot(b.x-px,b.z-pz);near=Math.min(near,d);if(d<52)b.seen=true;
+    b.ph+=dt;b.lampM.emissiveIntensity=Math.sin(b.ph*(urgent?16:8))>0?1.7:.25;b.ring.material.opacity=.35+(Math.sin(b.ph*4)+1)*.15;
+    if(d<3.3&&player.pos.y<2){b.prog=Math.min(1,b.prog+dt/1.8)}else b.prog=Math.max(0,b.prog-dt*1.2);
+    if(b.prog>=1){
+      b.done=true;b.g.visible=false;const left=T.bombs.filter(x=>!x.done).length;
+      spawnPuffs(new THREE.Vector3(b.x,1,b.z),0x4dff88,18,3.4);sfx.coin();cash+=200;score+=150;
+      showToast('BOMB DEFUSED  '+(5-left)+'/5  +$200');updateHUD();
+    }
+  }
+  if(T.bombs.every(b=>b.done)){msnComplete(T);return}
+  // defuse progress bar for the bomb you're standing on
+  let cur=null;for(const b of T.bombs)if(!b.done&&b.prog>0&&(!cur||b.prog>cur.prog))cur=b;
+  const pr=$('msnProg');
+  if(cur){pr.hidden=false;$('msnProgFill').style.width=(cur.prog*100)+'%'}else pr.hidden=true;
+  // Geiger-style beeping: faster the closer the nearest bomb is
+  T.beepT-=dt;
+  if(T.beepT<=0){if(near<60||urgent){T.beepT=near<60?Math.max(.14,near/55):.5;sfx.beep()}else T.beepT=.3}
+  if(T.left<=0)msnBombFail(T);
+}
+
+// ---- HUD pill, map markers ----
+function msnPill(){
+  const T=msn;let sub='',title='',cnt='';
+  if(T.id==='vault'){sub='FROZEN VAULT \u00b7 KEYS '+T.got+'/3';title=T.stage==='keys'?'FIND ACCESS KEYS':T.stage==='vault'?'OPEN THE VAULT':'UNLOCKING VAULT';cnt=T.stage==='keys'?String(3-T.got):'\u2605'}
+  else if(T.id==='cave'){
+    sub='SECRET CAVE';
+    if(T.stage==='find'){title='FIND THE CAVE';cnt='?'}
+    else if(T.stage==='clear'){title='CLEAR THE GUARDS';cnt=String(T.guards.filter(b=>b.alive).length)}
+    else{title='GRAB THE TREASURE';cnt='1'}
+  }else{sub='BEAR BOMBS \u00b7 '+msnClock(T.left);title='DEFUSE THE BOMBS';cnt=String(T.bombs.filter(b=>!b.done).length)}
+  pillSub.textContent=sub;pillTitle.textContent=title;pillCount.textContent=cnt;pillCount.classList.remove('timer');
+}
+function msnMiniMarkers(w2m){
+  if(!msn)return;const T=msn;
+  const put=(x,z,col,r,rim,shape)=>{
+    let [mx,my]=w2m(x,z);const dx=mx-MC,dy=my-MC,d=Math.hypot(dx,dy),lim=MC-12;
+    if(d>lim){if(!rim)return;mx=MC+dx/d*lim;my=MC+dy/d*lim}
+    mg.save();mg.translate(mx,my);const p=1+Math.sin(time*6)*.12;mg.scale(p,p);
+    mg.fillStyle=col;mg.strokeStyle='#fff';mg.lineWidth=2;mg.shadowColor=col;mg.shadowBlur=8;mg.beginPath();
+    if(shape==='d'){mg.moveTo(0,-r);mg.lineTo(r,0);mg.lineTo(0,r);mg.lineTo(-r,0);mg.closePath()}
+    else if(shape==='t'){mg.moveTo(0,-r);mg.lineTo(r,r*.8);mg.lineTo(-r,r*.8);mg.closePath()}
+    else mg.arc(0,0,r,0,Math.PI*2);
+    mg.fill();mg.stroke();mg.restore();
+  };
+  if(T.id==='vault'){
+    for(const k of T.keys)if(!k.got&&k.seen)put(k.x,k.z,'#ffd24a',6,false,'c');
+    put(T.vx,T.vz,'#7fe8ff',8,true,'d');
+  }else if(T.id==='cave'){
+    put(T.cave.mx,T.cave.mz,'#7fe8ff',8,true,'t');
+    if(T.stage==='loot')put(T.cave.cx,T.cave.cz,'#ffd24a',7,false,'d');
+  }else{
+    for(const b of T.bombs)if(!b.done&&b.seen)put(b.x,b.z,'#ff5a3a',7,false,'c');
+  }
+}
+function msnBigMarkers(g,Z){
+  if(!msn)return;const T=msn;
+  const dot=(x,z,col,label)=>{g.fillStyle=col;g.strokeStyle='#fff';g.lineWidth=.5;g.beginPath();g.arc(x,z,1.7*Z,0,Math.PI*2);g.fill();g.stroke();
+    if(label){g.font='bold 4.4px Arial,sans-serif';g.lineWidth=1.1;g.strokeStyle='#0b1a2c';g.fillStyle='#fff';g.strokeText(label,x,z-4.6*Z/1.85);g.fillText(label,x,z-4.6*Z/1.85)}};
+  if(T.id==='vault'){for(const k of T.keys)if(!k.got&&k.seen)dot(k.x,k.z,'#ffd24a','KEY');dot(T.vx,T.vz,'#7fe8ff','VAULT')}
+  else if(T.id==='cave'){dot(T.cave.mx,T.cave.mz,'#7fe8ff','CAVE')}
+  else{for(const b of T.bombs)if(!b.done&&b.seen)dot(b.x,b.z,'#ff5a3a','BOMB')}
+}
+
+// ---- Mission Board (menu) ----
+function msnCanOpen(){return started&&!gameOver&&!paused&&!mapOpen&&!shopOpen&&waveState==='break'&&!finished}
+function msnBtnSync(){const b=$('msnBtn');if(b)b.hidden=!msnCanOpen()}
+function msnRender(){
+  let h='';
+  for(const d of MSN_LIST){
+    const done=msnDone[d.id],act=!!(msn&&msn.id===d.id);
+    h+='<div class="shRow msnRow'+(done?' done':'')+'"><div class="shIc">'+d.ic+'</div><div class="shMid"><b>'+d.title+'</b><small>'+d.desc+'</small><small class="msnObj">Objective: '+d.obj+'</small><small class="msnRw">Reward: '+d.reward+'</small></div>'
+      +'<button type="button" class="shBuy msnGo" data-k="'+d.id+'"'+(done||(msn&&!act)?' disabled':'')+'>'+(done?'\u2713 DONE':act?'ABORT':'START')+'</button></div>';
+  }
+  $('msnList').innerHTML=h;
+}
+function msnOpenBoard(){
+  if(!msnCanOpen())return;
+  msnOpen=paused=true;fireHeld=false;aimHeld=false;for(const k in keys)keys[k]=false;moveX=moveY=0;
+  document.exitPointerLock?.();msnRender();$('missionScreen').hidden=false;msnBtnSync();
+}
+function msnClose(){if(!msnOpen)return;msnOpen=paused=false;$('missionScreen').hidden=true;lockPointer();msnBtnSync()}
+function msnToggle(){msnOpen?msnClose():msnOpenBoard()}
+$('msnBtn').addEventListener('click',e=>{e.stopPropagation();msnOpenBoard()});
+$('msnBack').addEventListener('click',msnClose);
+$('msnList').addEventListener('click',e=>{
+  const b=e.target.closest('.msnGo');if(!b||b.disabled)return;const id=b.dataset.k;
+  if(msn&&msn.id===id){msnClose();msnAbort(false)}else{msnClose();msnStart(id)}
+});
+if(isTouch)$('msnKey').hidden=true;
+addEventListener('keydown',e=>{
+  if(!$('settingsScreen').hidden)return;
+  if(e.code==='Escape'&&msnOpen){msnClose();return}
+  if(e.code==='KeyN'&&!e.repeat)msnToggle();
+});
 
 // ---- Update loops ----
 function updatePlayer(dt){
@@ -2733,7 +3166,7 @@ function update(dt){
     updatePowerups(dt);updateSide();
     if(fireHeld&&shotCooldown<=0)shoot();
     if(winTimer>0){winTimer-=dt;if(winTimer<=0)endGame(true)}
-    updateWaves(dt);
+    updateWaves(dt);msnUpdate(dt);
   }else if(gameOver&&winTimer>0){winTimer=0}
   if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}
   if(damageTimer>0){damageTimer-=dt;if(damageTimer<=0)$('damage').classList.remove('on')}
@@ -2750,6 +3183,7 @@ function onResize(){if(!innerWidth||!innerHeight)return;camera.aspect=innerWidth
 if(/[?&]debug=1\b/.test(location.search))window.__dbg={get yaw(){return yaw},get pitch(){return pitch},get fireHeld(){return fireHeld},get paused(){return paused},get tvfwd(){return tv.fwd},god:false,bears,bossBear,player,startWave,waveCleared,
   get wave(){return wave},get state(){return waveState},get hp(){return hp},get q(){return qNow},get alive(){return bears.filter(b=>b.alive).length},
   killAll(){for(const b of bears)if(b.alive){b.alive=false;b.dying=1.6}},setWave(n){finished=false;wave=n-1;waveState='break';breakT=.2},tp(x,z){player.pos.set(x,0,z)}};
+if(window.__dbg)Object.assign(window.__dbg,{msnStart,msnToggle,msnDone,get msn(){return msn}});
 addEventListener('resize',onResize);
 addEventListener('orientationchange',()=>{setTimeout(onResize,200);setTimeout(onResize,700)});
 // phone turned upright mid-game -> pause so Lofi isn't mauled behind the rotate screen
