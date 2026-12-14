@@ -18,9 +18,9 @@ A free 3D third-person shooter that runs entirely in your browser. Play as **Lof
 
 ## 🎮 Play
 
-> **Live demo:** `https://your-deployment-url.vercel.app` *(replace with your Vercel link)*
+> **Live demo:** [lofifrost.vercel.app](https://lofifrost.vercel.app) · [lofifrost.fun](https://lofifrost.fun)
 
-No install, no wallet, no sign-up. Open the link on desktop or mobile and hit **Start**.
+No install or sign-up is needed. A Sui wallet is optional. Connect Slush, Suiet, or another Wallet Standard Sui wallet to use your wallet address as your leaderboard profile. Connecting alone does not request a signature or affect gameplay; submitting a score asks the wallet to sign a personal message, with no transaction or gas fee.
 On iPhone, open it in Safari → **Share → Add to Home Screen** and launch from the icon for fullscreen play.
 
 ## 📖 The story
@@ -38,11 +38,11 @@ Five waves. One boss. Hold the line, or the Bear Market takes everything.
 - **"Bear Market" boss** — a giant crimson bear that slams the ground. Boss waves land on wave 3 and the final wave.
 - **Snowbound Sui City** — an open 3D world with landmarks (Ice Mountain Lodge, Frozen Ice Cave, Snow Factory, Ranger Station, Igloo Village and more), falling snow and wind.
 - **Commander voice** — a radio operator who briefs you each wave, calls bear directions and reacts when you're hurt or low on energy.
+- **Wallet profile and global leaderboard** — Sui wallets such as Slush and Suiet identify player profiles. View top scores by game mode and submit a score after a run by signing a personal message; no transaction or gas fee is needed.
 - **Shop & upgrades** — spend your Sui coins on Rapid Cannon, Energy Core, Frost Plating and Snow Boots.
 - **Power-ups** — Health Pack, Shield, Rapid Fire and Coin Magnet drops from fallen bears.
 - **Mini-map and full map** — track the bears and landmarks.
 - **Settings** — music and SFX volume, look sensitivity, graphics quality (Auto / Low / Medium / High) and a Commander on/off toggle. Auto quality lowers detail if your frame rate drops.
-- **Smart TV support** — plays on Samsung, LG, Android TV and Fire TV browsers with just the TV remote. The HUD is sized for the couch and kept inside the TV's safe area, and a gentle aim assist means the remote's number pad is enough to land shots.
 - **Gamepad support** — plug in or pair an Xbox, PlayStation, Switch Pro or other standard controller and play with sticks and triggers. Menus work with the controller too.
 - **Mobile-ready** — dedicated touch HUD with a movement stick and aim, jump, sprint and fire buttons, laid out to fit any screen.
 - **Installable** — works as a home-screen app (PWA) with share-preview cards for X and Telegram.
@@ -64,27 +64,6 @@ Five waves. One boss. Hold the line, or the Bear Market takes everything.
 | Map | `Tab` |
 | Pause | `P` |
 | Mute | `M` |
-
-### Smart TV remote
-
-Open the game's link in your TV's web browser. TV mode switches on automatically.
-
-| Action | Remote |
-|---|---|
-| Move forward / back | `2` / `8` (or `▲` / `▼`) |
-| Turn left / right | `4` / `6` (or `◀` / `▶`) |
-| Fire | `5` (or `OK`), hold to keep firing |
-| Run | Hold `2` (or `3` to lock running on) |
-| Jump | Double-tap `2` (or `1`) |
-| Shop | `7` |
-| Map | `9` |
-| Switch camera | `0` |
-| Pause | `BACK` or `PLAY/PAUSE` |
-| Menus | `2` `8` `4` `6` (or the arrows) to move, `5` or `OK` to select, `BACK` to go back |
-
-The colour buttons also work: `RED` jump, `GREEN` run lock, `YELLOW` shop, `BLUE` map.
-While you hold fire, the game nudges your aim toward the nearest bear, so the number pad is enough to land shots. A controller also works on TVs that support one.
-Add `?tv=1` to the link to force TV mode, or `?tv=0` to turn it off.
 
 ### Gamepad
 
@@ -114,49 +93,54 @@ Left thumb: movement stick. Right thumb: **Aim**, **Jump**, **Sprint** and **Fir
 - **Vanilla HTML / CSS / JavaScript**, with no framework and no bundler
 - **Web Audio API** for sound effects and wind, plus an embedded music track
 - **Service worker + web manifest** for install-to-home-screen support
-- **esbuild** at build time, to convert the code for older TV browsers
+- **Vercel Functions + Neon Postgres** for the shared leaderboard and score storage
+- **Node.js** to build the static `dist/` folder
 - **Vercel** for static hosting
 
 ## 🚀 Run locally
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
-
-# install the build tool, then build into dist/
-# (fills in the share-preview URL and makes the code work on older TV browsers)
+# Install dependencies and build the static site into dist/
 npm install
 node build.js
 
-# serve it with any static server, for example:
-npx serve dist
+# Copy `.env.example` to `.env.local` and add your Neon pooled connection string.
+# Then run the app and API locally with the Vercel CLI:
+npx vercel dev
 ```
 
-Then open the local address it prints. A static server is needed because the service worker doesn't run from `file://`.
+Open the local address it prints. The leaderboard needs a Neon database configured in `.env.local`.
+
+The supplied source archive does not include its Git remote URL, so clone from the repository URL once it is known.
 
 ## ☁️ Deploy to Vercel
 
-1. Push this folder to a GitHub repo and import it at [vercel.com/new](https://vercel.com/new). No settings are needed, since `vercel.json` already sets the build command and output folder. Or run `npx vercel --prod` in this folder.
-2. Share previews need an absolute URL. Vercel fills it in from your production domain automatically. If you add a custom domain, set an environment variable `SITE_URL=https://yourdomain.xyz` and redeploy.
-3. Check the preview by pasting your link into [opengraph.xyz](https://www.opengraph.xyz) or the X / Telegram composer. X caches cards, so a changed image can take a while to refresh.
+1. Import the repository into Vercel. The static game is built from `dist/`, and the `/api/leaderboard` function is deployed from `api/leaderboard.js`.
+2. Add the Neon pooled connection string as the `DATABASE_URL` Vercel environment variable. The API creates its leaderboard tables and index on first use. The board returns a setup message until this variable is configured.
+3. Set `SITE_URL=https://lofifrost.fun` for share previews, then deploy. Add both `lofifrost.fun` and `lofifrost.vercel.app` to the Vercel project domains.
+4. Check the preview by pasting your link into [opengraph.xyz](https://www.opengraph.xyz) or the X / Telegram composer. X caches cards, so a changed image can take a while to refresh.
 
 ## 📁 Project structure
 
 ```
 .
 ├── index.html            # the whole game (engine, world, bears, HUD, audio)
-├── build.js              # builds dist/: share-preview URL + TV-browser compatibility
-├── package.json          # build dependency (esbuild)
+├── api/leaderboard.js     # wallet-authenticated leaderboard API
+├── build.js              # builds dist/ and fills in the share-preview URL
+├── package.json          # build command and Sui signature verifier
 ├── vercel.json           # Vercel build + cache headers
 ├── sw.js                 # service worker
 ├── manifest.webmanifest  # home-screen install config
 ├── voice/                # Commander voice clips (mp3)
-├── VOICE_SCRIPT.md       # every Commander line and when it plays
+├── VOICE_SCRIPT.md       # shipped Commander clips and when they play
 ├── og-image.jpg          # share-preview image
+├── .env.example          # Neon database and share URL configuration
 └── icon-*.png, apple-touch-icon.png
 ```
 
-Missing Commander clips fall back to the device's built-in voice, so the game works with or without the `voice/` files.
+The Commander uses the recorded clips listed in `VOICE_SCRIPT.md`; the game remains playable if audio files are unavailable.
+
+Leaderboard entries are grouped by game mode. A wallet signature confirms the profile and submitted score, but the server does not replay or independently verify the game run.
 
 ## 📬 Contact
 

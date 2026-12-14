@@ -1,1 +1,1 @@
-{"name":"lofi-frost-protocol","version":"1.0.0","private":true,"scripts":{"build":"node build.js"},"devDependencies":{"esbuild":"^0.21.5"}}
+{"name":"lofi-frost-protocol","version":"1.0.0","private":true,"scripts":{"build":"node build.js"},"dependencies":{"@mysten/sui":"^3.1.0","@neondatabase/serverless":"^1.2.2"},"engines":{"node":">=22"}}
