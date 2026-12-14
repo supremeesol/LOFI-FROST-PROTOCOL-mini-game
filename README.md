@@ -111,8 +111,6 @@ npx vercel dev
 
 Open the local address it prints. The leaderboard needs a Neon database configured in `.env.local`.
 
-The supplied source archive does not include its Git remote URL, so clone from the repository URL once it is known.
-
 ## ☁️ Deploy to Vercel
 
 1. Import the repository into Vercel. The static game is built from `dist/`, and the `/api/leaderboard` function is deployed from `api/leaderboard.js`.
