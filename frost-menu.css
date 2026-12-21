@@ -43,15 +43,38 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
 .frostDialogCard #modes .mIco{width:22px;height:22px;padding:3px}
 .frostDialogCard #modes .mode b{font-size:14px}
 .frostDialogCard #modes .mode small{font-size:11px}
-/* Startup is visible only during page initialization. */
-#bootScreen{background:radial-gradient(ellipse at 50% 30%,#183e64 0%,#091a32 42%,#030b19 100%);padding:20px}
-#bootScreen .bootCard{position:relative;width:min(410px,100%);padding:34px 26px 26px;border:1px solid #3c668d;border-radius:14px;background:linear-gradient(155deg,#102943e8,#071426f5);box-shadow:0 20px 70px #0008,0 0 45px #1688ce22}
-#bootScreen .bootMark{display:flex;flex-direction:column;align-items:center;gap:14px;color:#94d9ff;font-size:11px;letter-spacing:.2em}
-#bootScreen .bootMark:before{content:"";width:38px;height:38px;background:#28baff;clip-path:polygon(50% 0,62% 35%,100% 50%,62% 65%,50% 100%,38% 65%,0 50%,38% 35%);filter:drop-shadow(0 0 8px #28baff)}
-#bootScreen .bootTitle{margin:17px 0 6px;font:900 clamp(24px,6vw,34px)/1.1 'Barlow Condensed',Impact,Arial,sans-serif;letter-spacing:.06em}
-#bootScreen .bootTitle span{color:#8edcff}
-#bootScreen .bootTrack{height:6px;background:#ffffff1a}
-#bootProgress{background:linear-gradient(90deg,#1685dd,#63e4ff);box-shadow:0 0 14px #28baff88}
+/* Game loader */
+#bootScreen{display:flex;align-items:flex-end;justify-content:center;padding:0 6vw max(5vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 60%,#030b19f2 90%),url('frost-desktop-hd.jpg') center/cover no-repeat,#030b19;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;text-align:left}
+#bootScreen .bootHud{width:min(900px,100%)}
+#bootScreen .bootRow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:8px}
+#bootScreen #bootStatus{margin:0;font-size:clamp(16px,2vw,22px);font-weight:700;color:#d9efff}
+#bootPct{font-size:clamp(34px,5vw,56px);line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+#bootScreen .bootTrack{height:14px;padding:2px;border:1px solid #4f86b5;border-radius:0;background:#041022cc;transform:skewX(-20deg)}
+#bootProgress{border-radius:0;background:repeating-linear-gradient(90deg,#35cfff 0 12px,#0000 12px 15px);box-shadow:none;filter:drop-shadow(0 0 6px #28baff)}
+#bootScreen .bootTip{margin:12px 0 0;font:500 14px/1.4 Arial,sans-serif;color:#9fbbd8}
+@media (orientation:portrait){#bootScreen{background:linear-gradient(transparent 60%,#030b19 90%),url('frost-portrait-hd.jpg') center top/100% auto no-repeat,#030b19}}
+/* Desktop and landscape: one menu column under the title */
+@media (orientation:landscape){
+ .frostMenu{--w:clamp(250px,23vw,420px);--l:6.5%;--b:6vh;--h:clamp(30px,6.4vh,60px)}
+ .frostMenu:before{background:linear-gradient(90deg,#030d1ecc,#030d1e55 24%,transparent 40%),url('frost-desktop-hd.jpg') center/cover no-repeat,#061328}
+ .frostNav{left:var(--l);top:auto;bottom:var(--b);width:var(--w);grid-template-columns:1fr 1fr;gap:10px}
+ .frostNav button{height:var(--h);justify-content:center;gap:10px;padding:0;clip-path:none;border-radius:6px;font-size:clamp(13px,1.2vw,21px)}
+ .frostRight{left:var(--l);right:auto;bottom:calc(var(--b) + var(--h) + 10px);width:var(--w);gap:10px}
+ .frostMap{min-height:clamp(56px,11vh,108px)}
+ .frostMenu .frostEnter{height:clamp(44px,10vh,92px);font-size:clamp(22px,2.4vw,42px)}
+}
+/* Dialogs: heading and button stay put, only the text scrolls */
+.frostDialogCard{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:hidden}
+.frostDialogBody{min-height:0;overflow:auto;overscroll-behavior:contain}
+.frostDialogCard > button{flex:none}
+@media (max-width:600px),(max-height:600px){
+ .frostDialog{padding:10px}
+ .frostDialogCard{padding:16px;max-height:calc(100dvh - 20px)}
+ .frostDialogCard h2{font-size:21px;margin-bottom:6px}
+ .frostAbout{font-size:13px;line-height:1.4}
+ .frostAbout h3{font-size:16px;margin:10px 0 2px}
+ .frostAbout p{margin:5px 0}
+}
 @media (orientation:portrait){
  .frostMenu{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;padding:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
  .frostMenu:before{background:linear-gradient(to bottom,transparent 58%,#061328 100%) center top / 100% min(100%,130.13vw) no-repeat,url('frost-portrait-hd.jpg') center top / 100% auto no-repeat,#061328}
@@ -73,11 +96,5 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
  .frostNav button{height:32px}
  .frostMap{min-height:42px;padding:4px}
  .frostMenu .frostEnter{height:38px}
-}
-@media (orientation:landscape) and (max-height:430px){
- .frostNav{top:36%;gap:4px}
- .frostNav button{height:10vh;min-height:26px;font-size:13px}
- .frostRight{bottom:5%}
- .frostTools{top:2%}
 }
 @media (prefers-reduced-motion:reduce){.frostMenu *{animation:none!important;transition:none!important}}
