@@ -16,8 +16,8 @@ const assets = [
   'og-image.jpg',
   'frost-menu.css',
   'frost-menu.js',
-  'frost-desktop.jpg',
-  'frost-portrait.jpg',
+  'frost-desktop-hd.jpg',
+  'frost-portrait-hd.jpg',
 ];
 
 fs.rmSync(output, { recursive: true, force: true });
