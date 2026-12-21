@@ -14,6 +14,10 @@ const assets = [
   'icon-512.png',
   'apple-touch-icon.png',
   'og-image.jpg',
+  'frost-menu.css',
+  'frost-menu.js',
+  'frost-desktop.jpg',
+  'frost-portrait.jpg',
 ];
 
 fs.rmSync(output, { recursive: true, force: true });

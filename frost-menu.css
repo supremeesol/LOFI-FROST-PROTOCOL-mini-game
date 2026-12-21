@@ -1,0 +1,73 @@
+#startScreen:not([hidden]){display:block;background:#061328;overflow:hidden}
+#startScreen:before{display:none!important}
+#startScreen[hidden]{display:none!important}
+#startScreen > :not(.frostMenu):not(#snowFx){display:none!important}
+.frostMenu{--ice:#19baff;--edge:#38618d;position:absolute;inset:0;overflow:auto;color:#e3f2ff;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;background:#061328;isolation:isolate}
+.frostMenu:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(3,13,30,.23),transparent 42%),url('frost-desktop.jpg') center center/cover no-repeat;pointer-events:none}
+.frostMenu button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.frostMenu button:focus-visible{outline:2px solid #d5f4ff;outline-offset:3px}
+.frostTools{position:absolute;right:2.2%;top:3%;display:flex;align-items:center;gap:7px;z-index:3}
+.frostMenu .frostTools button,.frostProfile{position:static!important;display:flex;align-items:center;justify-content:center;max-width:none;width:42px;height:42px;padding:8px;border:1px solid #36577e;border-radius:8px;background:#071528dc;color:#d9ecff;box-shadow:none}
+.frostTools svg{width:23px;height:23px}
+.frostTools button:hover,.frostProfile:hover{border-color:var(--ice);background:#102b49}
+.frostProfile{position:absolute!important;left:2.5%;top:2.5%;width:auto!important;padding:0 12px!important;font-size:13px;font-weight:800;letter-spacing:.07em;color:#c7e4ff}
+.frostNav{position:absolute;left:2.4%;top:40%;width:23%;display:grid;gap:clamp(5px,1vh,12px)}
+.frostNav button,.frostEnter,.frostMap{position:relative;color:#cde3ff;border:1px solid var(--edge);background:linear-gradient(110deg,#08172bea,#0b2039c9);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.frostNav button{height:clamp(37px,7vh,83px);display:flex;align-items:center;gap:clamp(12px,2vw,32px);padding:0 12% 0 14%;text-align:left;font-size:clamp(13px,1.35vw,25px);clip-path:polygon(7% 0,100% 0,92% 100%,0 100%);border-radius:0}
+.frostNav button svg{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.frostNav button:first-child{height:clamp(44px,8vh,94px);color:#fff;border-color:var(--ice);background:linear-gradient(100deg,#0757a5e8,#072044e8);box-shadow:inset 4px 0 var(--ice)}
+.frostNav button:hover,.frostEnter:hover,.frostMap:hover{filter:brightness(1.25);border-color:var(--ice)}
+.frostRight{position:absolute;right:2.2%;bottom:7%;width:28%;display:grid;gap:clamp(10px,2vh,24px)}
+.frostMap{display:flex;align-items:center;text-align:left;gap:5%;padding:7px;border-radius:8px;min-height:clamp(65px,14vh,155px);text-transform:none;letter-spacing:normal}
+.frostThumb{width:36%;align-self:stretch;min-height:50px;border-radius:4px;background:url('frost-desktop.jpg') 72% 54%/300% auto no-repeat}
+.frostMapText{display:grid;gap:3px;flex:1}
+.frostMapText small{font-size:clamp(10px,1vw,17px);color:var(--ice);letter-spacing:.09em;text-transform:uppercase}
+.frostMapText b{font-size:clamp(16px,1.7vw,32px);text-transform:uppercase}
+.frostMapText span{font:500 clamp(11px,1vw,18px)/1.2 'Barlow Condensed',Arial,sans-serif;color:#b8cce4}
+.frostArrow{color:var(--ice);font-size:1.8em;padding-right:3%}
+.frostMenu .frostEnter{position:relative!important;left:auto;top:auto;width:100%;height:clamp(48px,11vh,116px);border:2px solid var(--ice);background:linear-gradient(115deg,#07519eea,#082955ee);clip-path:polygon(7% 0,100% 0,100% 78%,94% 100%,0 100%,0 35%);border-radius:0;font-size:clamp(18px,2.4vw,42px);color:#f1f8ff;box-shadow:inset 0 0 20px #138bdb77;display:flex;align-items:center;justify-content:center;gap:8px}
+.frostMenu .frostEnter[data-state=ready] .plate,.frostMenu .frostEnter:before{display:none!important}
+.frostMenu .frostEnter:not([data-state=ready]) .frostEnterText{visibility:hidden}
+.frostMenu .frostEnter .plate{font-size:16px;inset:0}
+.frostStatus{position:absolute;left:2.4%;bottom:3.5%;display:flex;align-items:center;gap:12px;padding:8px 13px;border:1px solid #36577e;border-radius:6px;background:#071528d9;font-size:clamp(11px,1vw,16px);font-weight:800;letter-spacing:.07em;color:#a8c8ed}
+.frostStatus i{width:9px;height:9px;background:#43e777;border-radius:50%;box-shadow:0 0 9px #43e77766}
+.frostStatus b{color:#55ec86}
+.frostDialog{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#020b19b8;backdrop-filter:blur(5px);padding:16px}
+.frostDialog[hidden]{display:none!important}
+.frostDialogCard{width:min(440px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid var(--edge);border-radius:12px;background:linear-gradient(145deg,#102a49,#061326);box-shadow:0 16px 55px #0008}
+.frostDialogCard h2{margin:0 0 12px;font-size:25px;letter-spacing:.07em;text-transform:uppercase}
+.frostDialogCard p{line-height:1.45;color:#c0d5ed}
+.frostDialogCard > button,.frostDialogCard .frostChoice{border:1px solid var(--edge);background:#102b49;color:#e2f2ff;padding:10px 14px;border-radius:6px;font-weight:800;margin:4px}
+.frostDialogCard #modes{position:static!important;width:100%!important;height:auto!important;display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.frostDialogCard #modes .mode{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:72px;padding:8px;border-radius:6px;font-size:14px}
+.frostDialogCard #modes .mode.on{border-color:var(--ice);background:#123e65}
+.frostDialogCard #modes .mIco{position:static;transform:none;width:24px;height:24px;padding:3px}
+.frostDialogCard #modes .mBest{position:static;font-size:10px}
+.frostDialogCard #modes .mode b{font-size:14px}
+.frostDialogCard #modes .mode small{font-size:11px}
+.frostSwatch{width:40px;height:40px}
+#snowFx{pointer-events:none!important;z-index:2!important}
+@media (orientation:portrait){
+ .frostMenu:before{position:absolute;background:linear-gradient(0deg,#061328 0%,#061328 12%,#06132800 49%),url('frost-portrait.jpg') center top/100% auto no-repeat;background-color:#061328}
+ .frostMenu{--mobile-top:clamp(250px,52vh,560px)}
+ .frostTools{top:max(10px,env(safe-area-inset-top));right:10px;gap:4px}
+ .frostMenu .frostTools button{width:36px;height:36px;padding:7px}
+ .frostProfile{left:10px;top:max(10px,env(safe-area-inset-top));height:36px!important;font-size:11px}
+ .frostNav{position:relative;left:auto;top:auto;margin:var(--mobile-top) 4% 12px;width:57%;gap:5px}
+ .frostNav button,.frostNav button:first-child{height:clamp(36px,5.3vh,58px);font-size:clamp(13px,4vw,21px);gap:12px}
+ .frostRight{position:relative;right:auto;bottom:auto;margin:0 4% 12px;width:92%;gap:9px}
+ .frostMap{min-height:62px}
+ .frostMapText b{font-size:19px}
+ .frostMapText small,.frostMapText span{font-size:12px}
+ .frostMenu .frostEnter{height:49px;font-size:22px}
+ .frostStatus{position:relative;left:auto;bottom:auto;margin:0 4% 14px;width:max-content}
+}
+html:has(#startScreen:not([hidden])) #rotate{display:none!important}
+@media (orientation:landscape) and (max-height:430px){
+ .frostNav{top:36%;gap:4px}
+ .frostNav button,.frostNav button:first-child{height:10vh;min-height:26px;font-size:13px}
+ .frostRight{bottom:5%}
+ .frostTools{top:2%}
+}
+@media (orientation:landscape){.frostProfile{display:none!important}}
+@media (prefers-reduced-motion:reduce){.frostMenu *{animation:none!important;transition:none!important}}
