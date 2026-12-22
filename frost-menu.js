@@ -14,7 +14,7 @@
     <div class="frostRight">
       <button class="frostMap" type="button">
         <span class="frostThumb" aria-hidden="true"></span>
-        <span class="frostMapText"><small>Choose map</small><b></b><span></span></span>
+        <span class="frostMapText"><small>Choose mode</small><b></b><span></span></span>
         <span class="frostArrow" aria-hidden="true">›</span>
       </button>
     </div>
@@ -92,7 +92,7 @@
   }, true);
   map.addEventListener('click', () => {
     close.textContent = 'Back to menu';
-    show('Choose map', group);
+    show('Choose mode', group);
   });
   group.addEventListener('click', e => {
     const option = e.target.closest('[data-m]');

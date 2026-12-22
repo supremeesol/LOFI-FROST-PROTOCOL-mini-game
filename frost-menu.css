@@ -104,3 +104,59 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
   --edge-a:calc(50% - 88.9vh);--edge-b:calc(50% + 88.9vh);
   background:linear-gradient(transparent 72%,#030b19cc),linear-gradient(90deg,#061328 var(--edge-a),transparent calc(var(--edge-a) + 14vh),transparent calc(var(--edge-b) - 14vh),#061328 var(--edge-b)),url('frost-desktop-v3.jpg') center/auto 100% no-repeat,#061328}
 }
+
+/* ---- choose mode: same look as the pause card ---- */
+.frostDialogCard:has(#modes){width:min(400px,100%);padding:18px 22px;background:#f4f9ff;color:#0d1b3d;border:0;border-radius:24px;box-shadow:0 8px 0 #2b7fd0,0 24px 60px #0008;text-align:center}
+.frostDialogCard:has(#modes) h2{margin:0 0 4px;font:800 34px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:0;text-transform:none;color:#0d1b3d}
+.frostDialogCard:has(#modes) #modes{grid-template-columns:1fr;gap:8px;margin:10px 0 4px;padding:0}
+.frostDialogCard:has(#modes) #modes .mode{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px!important;margin:0;padding:8px 10px!important;border:0!important;border-radius:14px!important;background:#dfeefd!important;color:#0d1b3d!important;box-shadow:none!important;text-align:center;transform:none!important}
+.frostDialogCard:has(#modes) #modes .mode.on{background:linear-gradient(180deg,#46b8ff,#1a78e0)!important;color:#fff!important}
+.frostDialogCard:has(#modes) #modes .mode b{font:800 20px/1 'Barlow Condensed','Arial Narrow',sans-serif;color:inherit}
+.frostDialogCard:has(#modes) #modes .mode small{font:600 13px/1.2 Inter,'Segoe UI',sans-serif;color:inherit;opacity:.85}
+.frostDialogCard:has(#modes) #modes .mBest{font:700 12px/1 Inter,'Segoe UI',sans-serif;font-style:normal;color:inherit}
+.frostDialogCard:has(#modes) #modes .mBest:empty{display:none}
+.frostDialogCard:has(#modes) > button{background:none;border:0;color:#0d1b3d;font:700 17px/1 'Barlow Condensed','Arial Narrow',sans-serif;margin-top:6px}
+@media (max-height:480px){
+ .frostDialogCard:has(#modes){width:min(560px,100%);padding:10px 16px}
+ .frostDialogCard:has(#modes) h2{font-size:26px}
+ .frostDialogCard:has(#modes) #modes{grid-template-columns:1fr 1fr}
+}
+.frostDialogCard:has(#modes) #modes .mode b{text-transform:none!important;letter-spacing:.3px!important}
+.frostDialogCard:has(#modes) > button{border:0!important;box-shadow:none}
+
+/* ---- settings + about: same look as the pause card ---- */
+#settingsScreen .intro,.frostDialogCard:has(.frostAbout){background:#f4f9ff;color:#0d1b3d;border:0;border-radius:24px;box-shadow:0 8px 0 #2b7fd0,0 24px 60px #0008}
+#settingsScreen .intro{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;padding:18px 22px}
+#settingsScreen .tag,.frostDialogCard:has(.frostAbout) h2{margin:0 0 8px;font:800 34px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:0;text-transform:none;text-align:center;color:#0d1b3d}
+#settingsScreen .set{color:#0d1b3d;margin:8px 0}
+#settingsScreen .set output{color:#1a5fb4}
+#settingsScreen .set input[type=range]{accent-color:#1a78e0}
+#settingsScreen .seg button{background:#dfeefd;border:0;color:#0d1b3d;border-radius:10px;min-height:38px}
+#settingsScreen .seg button.on{background:linear-gradient(180deg,#46b8ff,#1a78e0);color:#fff}
+#settingsScreen .setNote{color:#4d6489}
+#settingsScreen #settingsBack{width:100%;margin:0;min-height:46px;border:0;border-radius:14px;color:#fff;background:linear-gradient(180deg,#46b8ff,#1a78e0);box-shadow:none;font:700 21px/1 'Barlow Condensed','Arial Narrow',sans-serif}
+#settingsScreen .cardExit{background:#0d1b3d;color:#fff}
+.frostDialogCard:has(.frostAbout){width:min(460px,100%);padding:18px 22px}
+.frostDialogCard:has(.frostAbout) .frostAbout{color:#0d1b3d;font-family:Inter,'Segoe UI',sans-serif;text-align:left}
+.frostDialogCard:has(.frostAbout) .frostAbout h3{color:#1a5fb4;text-transform:none}
+.frostDialogCard:has(.frostAbout) > button{border:0;border-radius:14px;min-height:46px;color:#fff;background:linear-gradient(180deg,#46b8ff,#1a78e0);font:700 21px/1 'Barlow Condensed','Arial Narrow',sans-serif}
+@media (max-height:480px){
+ #settingsScreen .intro{width:min(520px,calc(100vw - 24px));padding:10px 20px}
+ #settingsScreen .tag{font-size:24px;margin:0 0 2px}
+ #settingsScreen .set{margin:3px 0}
+ #settingsScreen .set input[type=range]{height:24px}
+ #settingsScreen .seg button{min-height:30px;padding:6px 4px}
+ #settingsScreen .setNote{display:none}
+ #settingsScreen #settingsBack{min-height:36px;margin-top:6px}
+ .frostDialogCard:has(.frostAbout){width:min(600px,100%);padding:12px 18px}
+}
+#settingsScreen .cardExit{top:8px;right:8px;width:32px;height:32px;min-width:0;min-height:0}
+#settingsScreen .intro .tag{margin-bottom:14px}
+@media (max-height:480px){#settingsScreen .intro .tag{margin-bottom:10px}}
+/* ---- touch HUD ---- */
+/* radio messages sit beside the minimap so they no longer cover Shop */
+html .cmdr{left:calc(var(--sl,0px) + var(--u)*21.5);top:calc(var(--u)*23.3 + var(--st,0px));max-width:min(calc(var(--u)*44),34vw)}
+/* Aim is the larger button, Jump the smaller; scaling keeps both centres */
+html.touch #aimBtn{scale:1.3}
+html.touch #jumpBtn{scale:.77}
+html.touch .viewbtn,html.touch .pausebtn{width:46px!important;height:46px!important}
