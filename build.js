@@ -18,10 +18,14 @@ const assets = [
   'frost-menu.js',
   'frost-desktop-v2.jpg',
   'frost-portrait-hd.jpg',
+  'art/arcade.jpg',
+  'art/holiday.jpg',
+  'art/billboard-arcade.jpg',
+  'art/billboard-holiday.jpg',
 ];
 
 fs.rmSync(output, { recursive: true, force: true });
-fs.mkdirSync(output, { recursive: true });
+fs.mkdirSync(path.join(output, 'art'), { recursive: true });
 for (const file of assets) {
   const contents = fs.readFileSync(file);
   fs.writeFileSync(path.join(output, file), file === 'index.html'
