@@ -98,10 +98,11 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
  .frostMenu .frostEnter{height:38px}
 }
 @media (prefers-reduced-motion:reduce){.frostMenu *{animation:none!important;transition:none!important}}
-/* Wide desktop windows (toolbars showing, ultrawide): fill the whole screen and crop mostly from the bottom, so the logo stays */
-@media (min-aspect-ratio:16/9){
- .frostMenu:before{background-position:center 12%}
- #bootScreen{background-position:center,center 12%}
+/* Wide desktop windows: show the whole artwork (no crop, less upscaling) and fade its sides into navy */
+@media (min-aspect-ratio:19/10){
+ .frostMenu:before,#bootScreen{
+  --edge-a:calc(50% - 88.9vh);--edge-b:calc(50% + 88.9vh);
+  background:linear-gradient(transparent 72%,#030b19cc),linear-gradient(90deg,#061328 var(--edge-a),transparent calc(var(--edge-a) + 14vh),transparent calc(var(--edge-b) - 14vh),#061328 var(--edge-b)),url('frost-desktop-v3.jpg') center/auto 100% no-repeat,#061328}
 }
 
 /* ---- choose mode: same look as the pause card ---- */
