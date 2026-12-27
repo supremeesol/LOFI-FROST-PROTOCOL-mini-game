@@ -16,7 +16,7 @@ const assets = [
   'og-image.jpg',
   'frost-menu.css',
   'frost-menu.js',
-  'frost-desktop-v4.jpg',
+  'frost-desktop-v5.jpg',
   'frost-portrait-v4.jpg',
   'art/arcade.jpg',
   'art/holiday.jpg',
