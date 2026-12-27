@@ -160,3 +160,13 @@ html .cmdr{left:calc(var(--sl,0px) + var(--u)*21.5);top:calc(var(--u)*23.3 + var
 html.touch #aimBtn{scale:1.3}
 html.touch #jumpBtn{scale:.77}
 html.touch .viewbtn,html.touch .pausebtn{width:46px!important;height:46px!important}
+
+/* ---- wallet + leaderboard sit with Settings / About ---- */
+.frostMenu .frostNav button.wlt,.frostMenu .frostNav button.lbOpen{position:static;top:auto;right:auto;left:auto;width:100%;max-width:none;min-width:0;justify-content:center;gap:8px;padding:0 8px;border:1px solid var(--edge);border-radius:6px;background:linear-gradient(110deg,#08172bea,#0b2039dc);color:#d5e8ff;font-size:clamp(12px,1.1vw,19px);line-height:1.05;letter-spacing:.04em;box-shadow:none}
+.frostMenu .frostNav button.wlt{border-color:var(--ice)}
+.frostMenu .frostNav button.wlt.on{border-color:#4dff88}
+.frostMenu .frostNav button.lbOpen{border-color:#d4a945}
+.frostMenu .frostNav button.wlt .wOpt{display:none}
+@media (orientation:landscape){
+ .frostRight{bottom:calc(var(--b) + var(--h) + var(--h) + 20px)}
+}

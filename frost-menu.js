@@ -48,7 +48,8 @@
   storage.hidden = true;
   menu.append(storage);
   const group = byId('modes');
-  storage.append(group, byId('wltBtn'), byId('leaderboardOpen'));
+  storage.append(group);
+  menu.querySelector('.frostNav').prepend(byId('wltBtn'), byId('leaderboardOpen'));
   const dialog = menu.querySelector('.frostDialog');
   const body = menu.querySelector('.frostDialogBody');
   const close = menu.querySelector('.frostClose');
