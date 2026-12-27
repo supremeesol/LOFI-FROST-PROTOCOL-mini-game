@@ -5,7 +5,7 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
 #startScreen > :not(.frostMenu){display:none!important}
 #startScreen > #loadErr:not([hidden]){display:block!important;position:absolute;bottom:12px;left:12px;z-index:5}
 .frostMenu{--ice:#19baff;--edge:#38618d;position:absolute;inset:0;isolation:isolate;overflow:hidden;color:#e3f2ff;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif}
-.frostMenu:before{content:"";position:absolute;inset:0;z-index:-1;background:url('frost-desktop-v3.jpg') center/cover no-repeat,#061328}
+.frostMenu:before{content:"";position:absolute;inset:0;z-index:-1;background:url('frost-desktop-v5.jpg') center/cover no-repeat,#061328}
 .frostMenu button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 .frostMenu button:focus-visible{outline:2px solid #d5f4ff;outline-offset:3px}
 .frostTools{position:absolute;right:2.2%;top:3%;display:flex;gap:7px;z-index:3}
@@ -18,7 +18,7 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
 .frostNav svg{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .frostRight{position:absolute;right:2.2%;bottom:7%;width:28%;display:grid;gap:clamp(10px,2vh,24px)}
 .frostMap{display:flex;align-items:center;text-align:left;gap:5%;padding:7px;border-radius:8px;min-height:clamp(65px,14vh,155px);text-transform:none;letter-spacing:normal}
-.frostThumb{width:36%;align-self:stretch;min-height:50px;border-radius:4px;background:url('frost-desktop-v3.jpg') 72% 54%/300% auto no-repeat}
+.frostThumb{width:36%;align-self:stretch;min-height:50px;border-radius:4px;background:url('frost-desktop-v5.jpg') 72% 54%/300% auto no-repeat}
 .frostMapText{display:grid;gap:3px;flex:1}
 .frostMapText small{font-size:clamp(11px,1vw,17px);color:var(--ice);letter-spacing:.09em;text-transform:uppercase}
 .frostMapText b{font-size:clamp(16px,1.7vw,32px);text-transform:uppercase}
@@ -44,7 +44,7 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
 .frostDialogCard #modes .mode b{font-size:14px}
 .frostDialogCard #modes .mode small{font-size:11px}
 /* Game loader */
-#bootScreen{display:flex;align-items:flex-end;justify-content:center;padding:0 6vw max(5vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 60%,#030b19f2 90%),url('frost-desktop-v3.jpg') center/cover no-repeat,#030b19;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;text-align:left}
+#bootScreen{display:flex;align-items:flex-end;justify-content:center;padding:0 6vw max(5vh,env(safe-area-inset-bottom));background:linear-gradient(transparent 60%,#030b19f2 90%),url('frost-desktop-v5.jpg') center/cover no-repeat,#030b19;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;text-align:left}
 #bootScreen .bootHud{width:min(900px,100%)}
 #bootScreen .bootRow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:8px}
 #bootScreen #bootStatus{margin:0;font-size:clamp(16px,2vw,22px);font-weight:700;color:#d9efff}
@@ -56,7 +56,7 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
 /* Desktop and landscape: one menu column under the title */
 @media (orientation:landscape){
  .frostMenu{--w:clamp(250px,23vw,420px);--l:4%;--b:6vh;--h:clamp(30px,6.4vh,60px)}
- .frostMenu:before{background:url('frost-desktop-v3.jpg') center/cover no-repeat,#061328}
+ .frostMenu:before{background:url('frost-desktop-v5.jpg') center/cover no-repeat,#061328}
  .frostNav{left:auto;right:var(--l);top:auto;bottom:var(--b);width:var(--w);grid-template-columns:1fr 1fr;gap:10px}
  .frostNav button{height:var(--h);justify-content:center;gap:10px;padding:0;clip-path:none;border-radius:6px;font-size:clamp(13px,1.2vw,21px)}
  .frostRight{left:auto;right:var(--l);bottom:calc(var(--b) + var(--h) + 10px);width:var(--w);gap:10px}
@@ -98,11 +98,10 @@ html:has(#startScreen:not([hidden])) #rotate{display:none!important}
  .frostMenu .frostEnter{height:38px}
 }
 @media (prefers-reduced-motion:reduce){.frostMenu *{animation:none!important;transition:none!important}}
-/* Wide desktop windows: show the whole artwork (no crop, less upscaling) and fade its sides into navy */
-@media (min-aspect-ratio:19/10){
- .frostMenu:before,#bootScreen{
-  --edge-a:calc(50% - 88.9vh);--edge-b:calc(50% + 88.9vh);
-  background:linear-gradient(transparent 72%,#030b19cc),linear-gradient(90deg,#061328 var(--edge-a),transparent calc(var(--edge-a) + 14vh),transparent calc(var(--edge-b) - 14vh),#061328 var(--edge-b)),url('frost-desktop-v3.jpg') center/auto 100% no-repeat,#061328}
+/* Landscape: always show the whole picture, filling the window (no cropping, no side bars) */
+@media (orientation:landscape){
+ .frostMenu:before{background-size:100% 100%}
+ #bootScreen{background-size:100% 100%,100% 100%}
 }
 
 /* ---- choose mode: same look as the pause card ---- */
