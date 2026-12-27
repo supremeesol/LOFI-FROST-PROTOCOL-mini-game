@@ -1,51 +1,70 @@
 <div align="center">
 
-# 🧊 LOFI: FROST PROTOCOL
+# LOFI: FROST PROTOCOL
 
-**By [Supremee](https://x.com/supremeesol)**
+### A 3D third-person shooter set in a frozen Sui City, played right in your browser.
 
-### Snowbound Sui City. Bears are overrunning the town. Time to build like a Yeti.
+Play as **Lofi the Yeti**, fight off the bears and take down the **Bear Market**.
 
-A free 3D third-person shooter that runs entirely in your browser. Play as **Lofi the Yeti**, clear waves of bears, and take down the **Bear Market** boss.
+**Built for [CLAY Hackathon III](http://hackathon.lofitheyeti.com) on Sui** · Mini-game track · by [supremeesol](https://x.com/supremeesol)
 
-**Built for the [CLAY Hackathon III](http://hackathon.lofitheyeti.com) on Sui** · Mini-game track
+**[▶ Play at lofifrost.fun](https://lofifrost.fun)** · [Mirror](https://lofifrost.vercel.app)
 
-[🎮 Play the game](#-play) · [✨ Features](#-features) · [🕹️ Controls](#️-controls) · [🚀 Run & deploy](#-run-locally) · [📬 Contact](#-contact)
+<img src="docs/screenshots/menu.jpg" alt="Main menu: Lofi the Yeti running toward a pack of bears" width="100%">
+
+[Screenshots](#-screenshots) · [Game modes](#-game-modes) · [Features](#-features) · [Controls](#️-controls) · [Run locally](#-run-locally) · [Contact](#-contact)
 
 </div>
 
 ---
 
-## 🎮 Play
-
-> **Live demo:** [lofifrost.vercel.app](https://lofifrost.vercel.app) · [lofifrost.fun](https://lofifrost.fun)
-
-No install or sign-up is needed. A Sui wallet is optional. Connect Slush, Suiet, or another Wallet Standard Sui wallet to use your wallet address as your leaderboard profile. Connecting alone does not request a signature or affect gameplay; submitting a score asks the wallet to sign a personal message, with no transaction or gas fee.
-On iPhone, open it in Safari → **Share → Add to Home Screen** and launch from the icon for fullscreen play.
-
 ## 📖 The story
 
 The market crashed. The bears came down from the mountains and never left.
 
-Now Sui City is buried in snow, and the only thing standing between the bears and the last vault of coins is one yeti with a plasma rifle. Lofi isn't a hero by choice. He's just the only one who didn't run.
+Now Sui City is buried in snow, and the only thing standing between the bears and the last vault of coins is one yeti with a plasma cannon. Lofi isn't a hero by choice. He's just the only one who didn't run.
 
-Five waves. One boss. Hold the line, or the Bear Market takes everything.
+## 📸 Screenshots
+
+| Bear Waves | Bear Market boss |
+|:---:|:---:|
+| <img src="docs/screenshots/bear-waves.jpg" alt="Lofi fighting bears in the snowy city"> | <img src="docs/screenshots/boss.jpg" alt="The crimson Bear Market boss on wave 3"> |
+| **Mode select** | **Supply depot** |
+| <img src="docs/screenshots/modes.jpg" alt="Choosing between four game modes"> | <img src="docs/screenshots/shop.jpg" alt="Upgrade shop between waves"> |
+| **City map** | **Mobile touch controls** |
+| <img src="docs/screenshots/map.jpg" alt="Full map showing bears, coins and the player"> | <img src="docs/screenshots/mobile.jpg" alt="Touch HUD with movement stick and action buttons"> |
+
+## 🎯 Game modes
+
+| Mode | Goal |
+|---|---|
+| **Bear Waves** | Survive five waves, with boss fights on waves 3 and 5 |
+| **Frozen Vault** | Find three hidden keys, then open the vault |
+| **Secret Cave** | Get past the guards and retrieve the relic |
+| **Defuse Bear Bombs** | Find and defuse five bombs before time runs out |
+
+## 🎮 How to play
+
+No install or sign-up is needed. Open [lofifrost.fun](https://lofifrost.fun), choose a mode and press **Play**. Your plasma cannon runs on energy, so keep collecting SUI coins to stay in the fight.
+
+On iPhone, open the game in Safari, tap **Share → Add to Home Screen** and launch it from the icon for fullscreen play. Touch play works best in landscape.
+
+### Wallet and leaderboard (optional)
+
+Connect Slush, Suiet or another Wallet Standard Sui wallet to use your address as your leaderboard profile. Connecting does not request a signature. Submitting a score asks you to sign a personal message, with no transaction or gas fee.
 
 ## ✨ Features
 
-- **Lofi the Yeti** — a custom character design: spiky white fur, blue goggles, navy hoodie with the glowing Sui logo, buckled boots and a neon rifle. Everything is built in code with Three.js, so there are no model files to download.
-- **5 escalating waves** of bears that get tougher each round, spawning from different places around the city so you can't camp one spot.
-- **"Bear Market" boss** — a giant crimson bear that slams the ground. Boss waves land on wave 3 and the final wave.
-- **Snowbound Sui City** — an open 3D world with landmarks (Ice Mountain Lodge, Frozen Ice Cave, Snow Factory, Ranger Station, Igloo Village and more), falling snow and wind.
-- **Commander voice** — a radio operator who briefs you each wave, calls bear directions and reacts when you're hurt or low on energy.
-- **Wallet profile and global leaderboard** — Sui wallets such as Slush and Suiet identify player profiles. View top scores by game mode and submit a score after a run by signing a personal message; no transaction or gas fee is needed.
-- **Shop & upgrades** — spend your Sui coins on Rapid Cannon, Energy Core, Frost Plating and Snow Boots.
-- **Power-ups** — Health Pack, Shield, Rapid Fire and Coin Magnet drops from fallen bears.
-- **Mini-map and full map** — track the bears and landmarks.
-- **Settings** — music and SFX volume, look sensitivity, graphics quality (Auto / Low / Medium / High) and a Commander on/off toggle. Auto quality lowers detail if your frame rate drops.
-- **Gamepad support** — plug in or pair an Xbox, PlayStation, Switch Pro or other standard controller and play with sticks and triggers. Menus work with the controller too.
-- **Mobile-ready** — dedicated touch HUD with a movement stick and aim, jump, sprint and fire buttons, laid out to fit any screen.
-- **Installable** — works as a home-screen app (PWA) with share-preview cards for X and Telegram.
+- **Lofi the Yeti in 3D** with spiky white fur, blue goggles, a navy hoodie with a glowing Sui logo and a plasma cannon, built in code with Three.js.
+- **Escalating bear waves** with spawns from around the city, so you can't camp one spot.
+- **Bear Market boss**, a giant crimson bear with a ground slam you have to jump over.
+- **An open snowbound city** with landmarks such as Ice Mountain Lodge, Frozen Ice Cave, Snow Factory, Ranger Station and Igloo Village.
+- **Commander radio voice** that briefs you and warns you when you're in trouble.
+- **Shop and upgrades** between waves: Rapid Cannon, Energy Core, Frost Plating, Snow Boots and a Repair Kit.
+- **Power-ups** dropped by bears: Health Pack, Shield, Rapid Fire and Coin Magnet.
+- **Global leaderboard** for each game mode.
+- **Settings** for music, effects, look sensitivity, graphics quality and the Commander voice.
+- **Desktop, mobile and gamepad support**, installable as a web app.
 
 ## 🕹️ Controls
 
@@ -89,7 +108,7 @@ Left thumb: movement stick. Right thumb: **Aim**, **Jump**, **Sprint** and **Fir
 
 ## 🛠️ Tech stack
 
-- **Three.js** for 3D rendering (embedded, so the game is one self-contained `index.html`)
+- **Three.js** for 3D rendering, embedded in `index.html`
 - **Vanilla HTML / CSS / JavaScript**, with no framework and no bundler
 - **Web Audio API** for sound effects and wind, plus an embedded music track
 - **Service worker + web manifest** for install-to-home-screen support
@@ -98,6 +117,8 @@ Left thumb: movement stick. Right thumb: **Aim**, **Jump**, **Sprint** and **Fir
 - **Vercel** for static hosting
 
 ## 🚀 Run locally
+
+Requires Node.js 22 or newer.
 
 ```bash
 # Install dependencies and build the static site into dist/
@@ -122,17 +143,20 @@ Open the local address it prints. The leaderboard needs a Neon database configur
 
 ```
 .
-├── index.html            # the whole game (engine, world, bears, HUD, audio)
-├── api/leaderboard.js     # wallet-authenticated leaderboard API
-├── build.js              # builds dist/ and fills in the share-preview URL
-├── package.json          # build command and Sui signature verifier
-├── vercel.json           # Vercel build + cache headers
-├── sw.js                 # service worker
-├── manifest.webmanifest  # home-screen install config
-├── voice/                # Commander voice clips (mp3)
-├── VOICE_SCRIPT.md       # shipped Commander clips and when they play
-├── og-image.jpg          # share-preview image
-├── .env.example          # Neon database and share URL configuration
+├── index.html                  # the game: engine, world, bears, HUD, audio
+├── frost-menu.js / .css        # main menu
+├── art/                        # in-game billboard art
+├── docs/screenshots/           # images used in this README
+├── api/leaderboard.js          # wallet-authenticated leaderboard API
+├── build.js                    # builds dist/ and fills in the share-preview URL
+├── package.json                # build command and Sui signature verifier
+├── vercel.json                 # Vercel build + cache headers
+├── sw.js                       # service worker
+├── manifest.webmanifest        # home-screen install config
+├── voice/                      # Commander voice clips (mp3)
+├── VOICE_SCRIPT.md             # shipped Commander clips and when they play
+├── og-image.jpg                # share-preview image
+├── .env.example                # Neon database and share URL configuration
 └── icon-*.png, apple-touch-icon.png
 ```
 
@@ -142,15 +166,9 @@ Leaderboard entries are grouped by game mode. A wallet signature confirms the pr
 
 ## 📬 Contact
 
-Built by **Supremee**, a freelance frontend and Web3 developer in the Solana and Sui ecosystems.
+Built by **supremeesol**, a freelance frontend and Web3 developer in the Solana and Sui ecosystems. Open to work on game and dApp frontends, Telegram bots, dashboards and interactive web experiences.
 
-| | |
-|---|---|
-| 𝕏 / Twitter | [x.com/supremeesol](https://x.com/supremeesol) |
-| Telegram | [t.me/supremeesol](https://t.me/supremeesol) |
-| Email | [supremeesol5@gmail.com](mailto:supremeesol5@gmail.com) |
-
-Open to freelance work: game and DApp frontends, Telegram bots, dashboards and interactive web experiences.
+[X / Twitter](https://x.com/supremeesol) · [Telegram](https://t.me/supremeesol) · [Email](mailto:supremeesol5@gmail.com)
 
 ## ⚖️ Credits & disclaimer
 

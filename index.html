@@ -114,7 +114,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block}
 #rotate .rotateMessage{display:block;margin-top:10px;font-size:16px;line-height:1.35;letter-spacing:.04em;color:#a9c6ea;font-weight:700}
 #rotateFullscreenBtn{margin-top:18px;min-height:50px;padding:12px 20px;border:1px solid rgba(150,215,255,.6);border-radius:10px;background:linear-gradient(180deg,#517cff,#3255c7);color:#fff;font:800 13px Inter,'Segoe UI',Arial,sans-serif;letter-spacing:.06em;box-shadow:0 8px 24px #0007;cursor:pointer;touch-action:manipulation}
 #rotateFullscreenBtn:active{transform:translateY(1px)}
-#rotateNote,#rotateIOS{max-width:400px;margin:12px 0 0;color:#ffe38e;font-size:12px;line-height:1.4;font-weight:700}
+#rotateNote{max-width:400px;margin:12px 0 0;color:#ffe38e;font-size:12px;line-height:1.4;font-weight:700} #rotateIOS{width:100%;max-width:400px;margin:14px 0 0;text-align:left;color:#fff} #rotateIOS[hidden]{display:none} #rotateIOS ol{margin:0;padding:14px 16px 14px 40px;border:2px solid #ffe07a;border-radius:14px;background:rgba(7,12,38,.85);font-size:18px;line-height:1.35;font-weight:800} #rotateIOS li+li{margin-top:12px} #rotateIOS li::marker{color:#ffe07a} #rotateIOS b{color:#ffe07a} #rotateIOS small{display:block;margin-top:4px;font-size:13px;line-height:1.4;font-weight:500;color:#cfe0fb} #rotateIOS p{margin:10px 0 0;text-align:center;font-size:12px;color:#a9c6ea}
 @media (orientation:portrait){.touch #rotate{display:flex}}
 .touch.portrait #rotate{display:flex}
 
@@ -662,7 +662,7 @@ html:not(.touch) .fs small{display:none}
 </div>
 <div class="damage" id="damage"></div>
 
-<div id="rotate" role="alert"><div class="rotWrap"><img class="rotArt" id="rotArt" alt="" draggable="false"><div class="byTag" aria-hidden="true"><span><em>by</em>supremeesol</span></div></div><span class="rotateMessage">Lofi: Frost Protocol is played in landscape</span><button id="rotateFullscreenBtn" type="button">ENTER LANDSCAPE &amp; FULL SCREEN</button><p id="rotateNote" hidden>Your browser cannot switch orientation automatically. Turn your phone sideways to continue.</p><p id="rotateIOS" hidden>Turn your phone sideways to play. If it will not turn, open Control Center and switch off Portrait Orientation Lock. For full screen, tap Share, then Add to Home Screen.</p></div>
+<div id="rotate" role="alert"><div class="rotWrap"><img class="rotArt" id="rotArt" alt="" draggable="false"><div class="byTag" aria-hidden="true"><span><em>by</em>supremeesol</span></div></div><span class="rotateMessage">Lofi: Frost Protocol is played in landscape</span><button id="rotateFullscreenBtn" type="button">ENTER LANDSCAPE &amp; FULL SCREEN</button><p id="rotateNote" hidden>Your browser cannot switch orientation automatically. Turn your phone sideways to continue.</p><div id="rotateIOS" hidden><ol><li>Turn <b>OFF</b> Portrait Orientation Lock<small>Swipe down from the top-right corner and tap the lock icon so it is no longer highlighted. On iPhones with a Home button, swipe up from the bottom.</small></li><li>Turn your phone <b>sideways</b></li></ol><p>For full screen: tap Share, then Add to Home Screen.</p></div></div>
 <div id="bootScreen" role="status" aria-live="polite"><div class="bootHud"><div class="bootRow"><p id="bootStatus">Loading game components…</p><b id="bootPct">0%</b></div><div class="bootTrack"><div id="bootProgress"></div></div><p class="bootTip">Tip: Settings lets you adjust audio, look sensitivity and graphics quality.</p></div></div><div class="screen" id="startScreen"><div class="stage"><img id="startArt" alt="Lofi: Frost Protocol — Snowbound Sui City" draggable="false" src="frost-desktop-v3.jpg"><div class="byTag" aria-label="by supremeesol"><span><em>by</em>supremeesol</span></div><button class="startHit" id="startBtn" type="button" aria-label="Start game" data-state="loading" disabled><span class="plate" id="startPlate"><span id="pTxt">Loading 0%</span><span class="pBar"><i id="pFill"></i></span></span></button><div class="logoShine" aria-hidden="true"></div><div class="modesLabel" aria-hidden="true"><i>1</i>Choose your mission</div><div class="startLabel" aria-hidden="true"><i>2</i>Then press start</div><div class="modes" id="modes" role="group" aria-label="Game mode"><button class="mode on" data-m="waves" type="button"><b>Bear Waves</b><small>5 waves · boss fights</small><i class="mBest"></i></button><button class="mode" data-m="vault" type="button"><b>Frozen Vault</b><small>3 hidden keys · crack the vault</small><i class="mBest"></i></button><button class="mode" data-m="cave" type="button"><b>Secret Cave</b><small>Beat the guards · grab the relic</small><i class="mBest"></i></button><button class="mode" data-m="bombs" type="button"><b>Defuse Bear Bombs</b><small>5 bombs · beat the clock</small><i class="mBest"></i></button></div></div><div class="hackBadge" aria-hidden="true">CLAY HACKATHON III<b>&middot;</b>BUILT ON SUI</div><button class="sndBtn" id="sndBtn" type="button" aria-label="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5z"/><path class="w" d="M16.2 9a4.2 4.2 0 0 1 0 6M18.6 6.6a7.5 7.5 0 0 1 0 10.8"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button><button class="helpBtn" id="helpBtn" type="button" aria-label="How to play">?</button><button class="gear" id="startGear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button class="lbOpen" id="leaderboardOpen" type="button" aria-label="Open leaderboard">LEADERBOARD</button><button class="wlt" id="wltBtn" type="button" aria-haspopup="true"><span>Connect Sui wallet</span></button><p id="loadErr" hidden></p></div>
 <div class="wltMenu" id="wltMenu" hidden role="dialog" aria-label="Sui wallet"></div><div class="screen" id="howScreen" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle"><div class="intro howCard"><button class="cardExit" id="howExit" type="button" aria-label="Close how to play">&times;</button><div class="tag">HOW TO PLAY</div><h1 id="howTitle">LOFI: <span>FROST PROTOCOL</span></h1>
 <p class="howStory">The market crashed and the bears took Sui City. Clear five waves, then take down the Bear Market boss.</p>
@@ -2131,7 +2131,7 @@ $('resumeBtn').addEventListener('click',()=>setPaused(false));$('pauseExit').add
 $('restartBtn2').addEventListener('click',()=>restartGame());
 document.querySelector('.minimap').addEventListener('click',e=>{e.stopPropagation();openMap()});
 $('bigMap').addEventListener('click',closeMap);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!holdForRotate)setPaused(true)});
 
 // ---- Jump ----
 function doJump(){
@@ -2168,10 +2168,19 @@ function endGame(win){
     $('endScreen').appendChild(c)}
 }
 let runLeft=false;
+// Going full-screen / rotating / locking the mouse as a run begins can briefly look like "player left".
+// Ignore those automatic pauses while the screen settles, then pause only if the phone is really upright.
+let isSettling=false,settleRun=0;
+const settling=()=>isSettling;
+// the 2 s only starts once frames are drawing, so a slow first frame on a weak phone can't use it up
+// A run started with the phone upright waits, frozen behind the rotate screen, until it is turned sideways
+let holdForRotate=false;
+function beginSettle(){holdForRotate=isTouch&&innerHeight>innerWidth;if(!holdForRotate)startSettle()}
+function startSettle(){const run=++settleRun;isSettling=true;requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{if(run===settleRun){isSettling=false;onOrient()}},2000)))}
 function lockPointer(){if(isTouch)return;try{const p=canvas.requestPointerLock?.();p?.catch?.(()=>{})}catch(_){}}
 function start(){
   if(started)return;if(runLeft){runLeft=false;restartGame();return}started=true;sfx.init();sfx.pause(false);$('startScreen').hidden=true;
-  resetWaves();perfWait=6;showToast(MODE==='waves'?'Bears are coming. Get ready!':'Good luck, Lofi.');lockPointer();hideTipLater(9000);if(MODE!=='waves')msnBegin();
+  resetWaves();perfWait=6;beginSettle();showToast(MODE==='waves'?'Bears are coming. Get ready!':'Good luck, Lofi.');lockPointer();hideTipLater(9000);if(MODE!=='waves')msnBegin();
 }
 gameStartupReady=true;$('loadErr').hidden=true;$('pFill').style.width='100%';if(bootProgress)bootProgress.style.width='100%';if(bootStatus){bootStatus.textContent='Ready';$('bootPct').textContent='100%'}setStart('ready');const boot=$('bootScreen');if(boot)boot.hidden=true;
 // On phones, START also goes full-screen + landscape (needs this tap as the user gesture)
@@ -2227,8 +2236,10 @@ fsBtn.addEventListener('click',e=>{e.stopPropagation();enterFullscreen()});
 pauseFsBtn.addEventListener('click',()=>enterFullscreen());$('rotateFullscreenBtn').addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();await enterFullscreen();setTimeout(()=>{if(matchMedia('(orientation:portrait)').matches){$('rotateNote').hidden=false}},350)});
 document.addEventListener('fullscreenchange',syncFS);document.addEventListener('webkitfullscreenchange',syncFS);
 syncFS();
-if(isTouch&&!reqFS){$('rotateFullscreenBtn').hidden=true;
-  const iosDev=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// iPhones can't be rotated by the page, so always spell out the two steps there
+const isIPhone=/iPhone|iPod/.test(navigator.userAgent);
+if(isTouch&&(isIPhone||!reqFS)){$('rotateFullscreenBtn').hidden=true;
+  const iosDev=isIPhone||/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   (iosDev?$('rotateIOS'):$('rotateNote')).hidden=false}
 
 // ---- Settings UI ----
@@ -2254,7 +2265,7 @@ function resetBear(b){b.hp=b.maxHp;b.alive=true;b.dying=0;b.aggro=false;b.hit=0;
 function restartGame(){
   hp=100;armor=100;kills=0;cash=1250;sinkT=0;setCameraMode(false);wasInWater=false;energy=START_ENERGY;coinsGot=0;coins.forEach(placeCoin);shotCooldown=0;toastTimer=0;damageTimer=0;winTimer=0;fireHeld=false;aimHeld=false;aimToggle=false;
   player.pos.set(PLAYER_START.x,0,PLAYER_START.z);player.vel.set(0,0,0);player.grounded=true;yaw=0;pitch=.14;
-  resetWaves();perfWait=6;resetRun();
+  resetWaves();perfWait=6;beginSettle();resetRun();
   for(const k in keys)keys[k]=false;moveX=moveY=0;sprintTouch=false;setKnob(0,0);
   gameOver=false;started=true;paused=false;mapOpen=false;$('pauseScreen').hidden=true;$('bigMap').hidden=true;sfx.init();sfx.pause(false);
   $('endScreen').hidden=true;$('startScreen').hidden=true;$('toast').classList.remove('show');$('damage').classList.remove('on');$('aimBtn').classList.remove('on');
@@ -2284,7 +2295,7 @@ addEventListener('mousedown',e=>{
 });
 addEventListener('mouseup',e=>{if(e.button===0)fireHeld=false;if(e.button===2)aimHeld=false});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&started&&!gameOver){const k=aimBlend>.5?.55:1;yaw-=e.movementX*.0025*k*settings.sens;pitch=clamp(pitch+e.movementY*.002*k*settings.sens,-.45,.62)}});
-document.addEventListener('pointerlockchange',()=>{if(!isTouch&&started&&!gameOver&&document.pointerLockElement!==canvas&&!paused)setPaused(true)});
+document.addEventListener('pointerlockchange',()=>{if(!isTouch&&!settling()&&started&&!gameOver&&document.pointerLockElement!==canvas&&!paused)setPaused(true)});
 
 // ---- Input: touch (joystick, look zone, buttons) ----
 function cap(el,e){try{el.setPointerCapture(e.pointerId)}catch(_){}}
@@ -3410,7 +3421,8 @@ function update(dt){
 function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),(window.__dbg&&window.__dbg.dtCap)||.05);time+=dt;for(const b of blinkers)b.update(time);pollGamepad(dt);
-  if(!paused){update(dt);perfWatch(dt)}if(mapOpen&&(++bigMapT%4===0))drawBigMap();renderer.render(scene,camera);
+  if(holdForRotate&&innerWidth>innerHeight){holdForRotate=false;startSettle()}
+  if(!paused&&!holdForRotate){update(dt);perfWatch(dt)}if(mapOpen&&(++bigMapT%4===0))drawBigMap();renderer.render(scene,camera);
 }
 updateHUD();drawMap();animate();
 function onResize(){if(!innerWidth||!innerHeight)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(pixRatio());renderer.setSize(innerWidth,innerHeight)}
@@ -3422,7 +3434,7 @@ addEventListener('resize',onResize);
 addEventListener('orientationchange',()=>{setTimeout(onResize,200);setTimeout(onResize,700)});
 // phone turned upright mid-game -> pause so Lofi isn't mauled behind the rotate screen
 const portraitMQ=matchMedia('(orientation:portrait)');
-const onOrient=()=>{if(isTouch&&(portraitMQ.matches||innerHeight>innerWidth)&&started&&!gameOver&&!paused){fireHeld=false;aimHeld=false;moveX=moveY=0;setKnob(0,0);setPaused(true)}};
+const onOrient=()=>{if(isTouch&&!holdForRotate&&!settling()&&(portraitMQ.matches||innerHeight>innerWidth)&&started&&!gameOver&&!paused){fireHeld=false;aimHeld=false;moveX=moveY=0;setKnob(0,0);setPaused(true)}};
 if(portraitMQ.addEventListener)portraitMQ.addEventListener('change',onOrient);else portraitMQ.addListener?.(onOrient);
 addEventListener('resize',onOrient);addEventListener('orientationchange',()=>setTimeout(onOrient,300));
 
